@@ -1,0 +1,119 @@
+// The connection to the Printex Inventory System. Server-side only: the browser never
+// talks to the inventory, so there is nothing to expose and no cross-site setup.
+//
+// The inventory runs on a free host that sleeps when idle and takes up to a minute to
+// wake. So every call (1) waits and retries, and (2) is cached by Next for a few
+// minutes. Pages already built keep being served from that cache even while the
+// inventory is asleep, which keeps the site (and its Google rankings) steady.
+
+export type Availability = "in_stock" | "limited" | "on_request";
+
+export interface PublicPart {
+  slug: string;
+  name: string;
+  part_number: string | null;
+  short_description: string | null;
+  unit: string | null;
+  price_kes: number | null; // cents; null = ask for a quote
+  thumbnail_url: string | null;
+  category_name: string | null;
+  category_slug: string | null;
+  availability: Availability;
+}
+
+export interface PublicPartDetail extends PublicPart {
+  description: string | null;
+  functionality: string | null;
+  images: string[];
+  updated_at: string | null;
+  related: PublicPart[];
+}
+
+export interface PublicPage {
+  items: PublicPart[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  image_url: string | null;
+  parent_id: string | null;
+  sort_order: number;
+  code: string | null;
+  children: Category[];
+}
+
+const API = (process.env.INVENTORY_API_URL || "https://printex-new-inventory-system.onrender.com/api/v1").replace(/\/+$/, "");
+
+/** The inventory's own address (without /api/v1) — where its photos are served from. */
+const ORIGIN = (() => {
+  try {
+    return new URL(API).origin;
+  } catch {
+    return "";
+  }
+})();
+
+/** Photos saved by the inventory come as "/media/…"; make them absolute. */
+export function mediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  if (path.startsWith("//")) return "https:" + path;
+  return path.startsWith("/") ? ORIGIN + path : path;
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * GET from the inventory. Returns null when it answers 404 (the caller shows "not found"),
+ * and THROWS if the inventory cannot be reached after a few tries — so Next keeps serving
+ * the last good copy of a page instead of caching an empty one.
+ */
+async function get<T>(path: string, revalidate: number): Promise<T | null> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(API + path, {
+        headers: { Accept: "application/json" },
+        next: { revalidate },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.status === 404) return null;
+      if (res.ok) return (await res.json()) as T;
+      lastError = new Error(`Inventory answered ${res.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt < 2) await sleep(2500);
+  }
+  throw lastError instanceof Error ? lastError : new Error("The inventory could not be reached");
+}
+
+const qs = (params: Record<string, string | number | undefined>) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const s = search.toString();
+  return s ? `?${s}` : "";
+};
+
+export const getParts = (params: { search?: string; category?: string; page?: number; limit?: number }) =>
+  get<PublicPage>("/public/parts" + qs(params), 300);
+
+export const getPart = (slug: string) => get<PublicPartDetail>("/public/parts/" + encodeURIComponent(slug), 300);
+
+export const getSitemapParts = () => get<{ slug: string; updated_at: string | null }[]>("/public/sitemap", 3600);
+
+export const getCategories = async (): Promise<Category[]> => (await get<Category[]>("/categories", 600)) ?? [];
+
+/** Every category, parents and children flattened. */
+export function flattenCategories(tree: Category[]): Category[] {
+  return tree.flatMap((c) => [c, ...(c.children ?? [])]);
+}
