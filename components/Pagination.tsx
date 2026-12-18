@@ -12,7 +12,7 @@ export default function Pagination({
   hrefFor: (page: number) => string;
 }) {
   if (pages <= 1) return null;
-  const btn = "inline-flex items-center gap-1 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-brand hover:bg-brand";
+  const btn = "inline-flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition hover:border-brand hover:bg-brand";
   return (
     <nav aria-label="Pages of results" className="mt-10 flex items-center justify-between gap-3">
       {page > 1 ? (

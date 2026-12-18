@@ -56,10 +56,9 @@ export default function ContactPage() {
     <>
       <section className="relative overflow-hidden bg-night pb-28 pt-36 text-white">
         <div className="blueprint pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_70%_40%,#000_15%,transparent_75%)]" />
-        <div className="drift pointer-events-none absolute -left-24 bottom-0 h-96 w-96 rounded-full bg-amber/20 blur-3xl" />
+        <div className="aurora pointer-events-none absolute inset-0" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">Contact</p>
             <h1 className="mt-3 text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-8xl">
               Let&apos;s find <span className="serif ember-text text-[1.1em] font-normal">your part.</span>
             </h1>
@@ -75,7 +74,7 @@ export default function ContactPage() {
                       <a
                         href={href}
                         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-brand/70 hover:bg-white/10"
+                        className="group flex items-center gap-4 rounded-2xl bg-white/5 p-4 backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-brand/70 hover:bg-white/10"
                       >
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand text-white">
                           <Icon size={26} aria-hidden />
@@ -92,7 +91,7 @@ export default function ContactPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-9 max-w-xl rounded-2xl border border-white/15 bg-white/5 p-5 text-white/75">
+              <p className="mt-9 max-w-xl rounded-2xl bg-white/5 p-5 text-white/75">
                 Our phone, WhatsApp and email details are being added to this page. In the meantime, send us your parts list with
                 the order form below — it reaches us directly.
               </p>

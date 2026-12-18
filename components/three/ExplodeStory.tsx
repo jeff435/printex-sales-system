@@ -70,7 +70,7 @@ export default function ExplodeStory() {
 
   return (
     <section ref={section} className="relative h-[420vh] bg-night text-white" aria-labelledby="story-heading">
-      <div className="sticky top-[76px] h-[calc(100vh-76px)] overflow-hidden">
+      <div className="sticky top-[76px] h-[calc(100svh-76px)] overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_60%_45%,rgba(255,61,0,0.2),transparent_62%)]" />
         <div className="blueprint pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_60%_50%,#000_10%,transparent_70%)]" />
 
@@ -83,7 +83,7 @@ export default function ExplodeStory() {
         />
 
         <div className="pointer-events-none relative mx-auto flex h-full max-w-6xl items-end px-4 pb-6 lg:items-center lg:pb-0">
-          <div className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/15 bg-black/45 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl">
+          <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-black/45 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl">
             <h2 id="story-heading" className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
               Inside the press
             </h2>

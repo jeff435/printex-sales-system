@@ -22,7 +22,6 @@ export default async function CategoriesPage() {
   return (
     <div className="bg-cream pb-24 pt-36">
       <div className="mx-auto max-w-6xl px-4">
-        <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">The register</p>
         <h1 className="mt-3 text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-8xl">
           Pick a <span className="serif text-[1.1em] font-normal text-brand">category.</span>
         </h1>

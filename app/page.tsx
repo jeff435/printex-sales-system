@@ -9,11 +9,12 @@ import InstantSearch from "@/components/InstantSearch";
 import Reveal from "@/components/Reveal";
 import PartCard from "@/components/PartCard";
 import PressCanvas from "@/components/three/PressCanvas";
+import ParallaxStage from "@/components/ParallaxStage";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} — Printing Press Spare Parts in Nairobi, Kenya` },
   description:
-    "Spare parts for Heidelberg Speedmaster SM 74, CD 74, SM 52, GTO and more. Search by part name or number, build an order list and send it to us for a priced invoice.",
+    "Spare parts for Heidelberg Speedmaster SM 74, CD 74, SM 52, GTO and more. Search by part name or number, fill a basket and send it to us for a priced invoice.",
   alternates: { canonical: "/" },
 };
 
@@ -60,30 +61,21 @@ export default async function HomePage() {
         {/* ── Storefront top: search, 3D, shortcuts ──────────────────────────── */}
         <section className="relative overflow-hidden pb-6 pt-28">
           <div className="blueprint pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_50%_0%,#000_10%,transparent_70%)]" />
-          <div className="drift pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-brand/25 blur-3xl" />
-          <div className="drift pointer-events-none absolute right-0 top-32 h-80 w-80 rounded-full bg-amber/15 blur-3xl [animation-delay:-6s]" />
+          <div className="aurora pointer-events-none absolute inset-0" />
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 lg:grid-cols-[1.1fr_1fr]">
             <div>
-              <p className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-white/80 backdrop-blur">
-                <span className="relative flex h-2 w-2">
-                  <span className="ping-soft absolute inline-flex h-full w-full rounded-full bg-brand" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-                </span>
-                Nairobi, Kenya
-              </p>
-              <h1 className="mt-5 text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+              <h1 className="rise text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
                 Printing press parts, <span className="serif ember-text text-[1.1em] font-normal">ready to order.</span>
               </h1>
-              <p className="prose-lines mt-4 text-white/70">
-                Search by name or part number, add to your order list, and send it. We confirm availability and send a priced invoice.
+              <p className="rise prose-lines mt-5 text-lg text-white/70" style={{ animationDelay: "120ms" }}>
+                Search by name or part number, add what you need to your basket, and send it. We confirm availability and send a priced invoice.
               </p>
-              <div className="mt-6 max-w-xl rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-xl">
+              <div className="rise mt-8 max-w-xl rounded-3xl bg-white/[0.07] p-5 shadow-2xl shadow-black/30 backdrop-blur-xl" style={{ animationDelay: "240ms" }}>
                 <InstantSearch tone="dark" />
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <span className="py-1 text-xs font-semibold uppercase tracking-wider text-white/45">Popular</span>
+                <div className="mt-4 flex flex-wrap gap-2">
                   {QUICK.map((q) => (
-                    <Link key={q} href={`/parts?q=${q}`} className="rounded-full border border-white/15 px-3 py-1 text-sm font-semibold capitalize text-white/80 transition hover:border-brand hover:bg-brand hover:text-white">
+                    <Link key={q} href={`/parts?q=${q}`} className="rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-semibold capitalize text-white/80 transition hover:bg-brand hover:text-white">
                       {q}
                     </Link>
                   ))}
@@ -91,23 +83,25 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* The 3D press sits in a frosted glass card with live numbers floating on it. */}
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/[0.05] backdrop-blur-md">
-              <PressCanvas mode="hero" className="relative h-[320px] sm:h-[420px]" label="A 3D model of a printing press unit, slowly turning" />
-            </div>
+            {/* The 3D press floats in a frosted glass card; the stage tilts and its layers drift for depth. */}
+            <ParallaxStage className="rise" >
+              <div className="relative overflow-hidden rounded-[2rem] bg-white/[0.05] shadow-2xl shadow-brand/20 backdrop-blur-md">
+                <PressCanvas mode="hero" className="relative h-[320px] sm:h-[420px]" label="A 3D model of a printing press unit, slowly turning" />
+              </div>
+            </ParallaxStage>
           </div>
         </section>
 
         {/* ── Category pills: like a shop's department bar ────────────────────── */}
         {categories.length > 0 && (
-          <nav aria-label="Shop by category" className="sticky top-[76px] z-30 border-y border-white/10 bg-night/80 backdrop-blur-xl">
+          <nav aria-label="Shop by category" className="sticky top-[76px] z-30 bg-night/80 backdrop-blur-xl">
             <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
               <li className="shrink-0">
                 <Link href="/categories" className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-bold">All categories</Link>
               </li>
               {categories.map((c) => (
                 <li key={c.id} className="shrink-0">
-                  <Link href={`/categories/${c.slug}`} className="inline-block whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white/85 transition hover:border-brand hover:bg-brand/20 hover:text-white">
+                  <Link href={`/categories/${c.slug}`} className="inline-block whitespace-nowrap rounded-full bg-white/5 px-4 py-2 text-sm font-semibold text-white/85 transition hover:border-brand hover:bg-brand/20 hover:text-white">
                     {c.name}
                   </Link>
                 </li>
@@ -120,7 +114,6 @@ export default async function HomePage() {
         <section className="mx-auto max-w-6xl px-4 pt-12" aria-labelledby="parts-heading">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">In the catalogue</p>
               <h2 id="parts-heading" className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Parts you can <span className="serif text-[1.1em] font-normal text-amber">order now</span>
               </h2>
@@ -163,10 +156,9 @@ export default async function HomePage() {
 
         {/* ── Parts up close: a second 3D scene ──────────────────────────────── */}
         <section className="mx-auto max-w-6xl px-4 pt-16" aria-labelledby="closeup-heading">
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-white/[0.04] backdrop-blur-md">
+          <div className="relative overflow-hidden rounded-[2rem] bg-white/[0.04] backdrop-blur-md">
             <div className="blueprint pointer-events-none absolute inset-0 opacity-30" />
             <div className="relative px-6 pt-8 text-center sm:px-10">
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">Up close</p>
               <h2 id="closeup-heading" className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 The small parts that <span className="serif text-[1.1em] font-normal text-amber">stop a press.</span>
               </h2>
@@ -180,7 +172,7 @@ export default async function HomePage() {
                 ["Bolts & screws", "screw"],
               ].map(([label, q]) => (
                 <li key={q}>
-                  <Link href={`/parts?q=${q}`} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold transition hover:border-brand hover:bg-brand/20">
+                  <Link href={`/parts?q=${q}`} className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 text-sm font-bold transition hover:border-brand hover:bg-brand/20">
                     {label} <ArrowRight size={15} aria-hidden />
                   </Link>
                 </li>
@@ -193,7 +185,6 @@ export default async function HomePage() {
         <section className="pt-14" aria-labelledby="machines-heading">
           <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-3 px-4">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">Find parts by machine</p>
               <h2 id="machines-heading" className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Which press do <span className="serif text-[1.1em] font-normal text-amber">you</span> run?
               </h2>
@@ -207,7 +198,7 @@ export default async function HomePage() {
               <li key={m.slug} className="w-[72%] shrink-0 snap-start sm:w-[40%] lg:w-[28%]">
                 <Link
                   href={`/machines/${m.slug}`}
-                  className="group relative flex h-48 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-brand/70"
+                  className="group relative flex h-48 flex-col overflow-hidden rounded-3xl bg-white/[0.06] p-5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-brand/70"
                 >
                   <span className="pointer-events-none absolute -right-3 -top-6 text-[7rem] font-black leading-none text-white/[0.06] transition group-hover:text-brand/25">
                     {m.name.split(" ").pop()}
@@ -228,9 +219,8 @@ export default async function HomePage() {
         <section className="mx-auto max-w-6xl px-4 pt-14" aria-labelledby="about-heading">
           <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
             <Reveal className="h-full">
-              <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-md sm:p-9">
-                <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
-                <p className="relative text-sm font-bold uppercase tracking-[0.18em] text-brand">About us</p>
+              <div className="relative h-full overflow-hidden rounded-3xl bg-white/[0.06] p-7 backdrop-blur-md sm:p-9">
+                <div className="aurora pointer-events-none absolute inset-0" />
                 <h2 id="about-heading" className="relative mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
                   We find the part, <span className="serif text-[1.1em] font-normal text-amber">so the press can run.</span>
                 </h2>
@@ -246,10 +236,10 @@ export default async function HomePage() {
               <ol className="grid h-full gap-3">
                 {[
                   { icon: PackageSearch, title: "Find your parts", text: "Search or browse a category or your machine." },
-                  { icon: ClipboardList, title: "Send your order list", text: "Add parts, enter your name and phone number." },
+                  { icon: ClipboardList, title: "Send your basket", text: "Add parts, enter your name and phone number." },
                   { icon: ClipboardCheck, title: "Get your receipt", text: "A reference now, a priced invoice from us." },
                 ].map(({ icon: Icon, title, text }, i) => (
-                  <li key={title} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md">
+                  <li key={title} className="flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4 backdrop-blur-md">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand/20 text-brand"><Icon size={22} aria-hidden /></span>
                     <span>
                       <span className="block text-xs font-bold uppercase tracking-wider text-white/45">Step {i + 1}</span>
@@ -272,8 +262,8 @@ export default async function HomePage() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-white/70">Tell us the machine and the part number, or send a photo. We will check and come back to you.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link href="/contact" className="shine inline-flex rounded-xl bg-brand px-7 py-4 font-bold transition hover:bg-brand-dark">Talk to us</Link>
-              <Link href="/order" className="inline-flex rounded-xl border border-white/20 px-7 py-4 font-bold transition hover:bg-white/10">Open order list</Link>
+              <Link href="/contact" className="shine inline-flex rounded-xl bg-brand px-9 py-5 text-lg font-bold transition hover:bg-brand-dark">Talk to us</Link>
+              <Link href="/order" className="inline-flex rounded-xl px-9 py-5 text-lg font-bold transition hover:bg-white/10">Open basket</Link>
             </div>
           </div>
           <div className="heat absolute inset-x-0 bottom-0 h-44" aria-hidden />

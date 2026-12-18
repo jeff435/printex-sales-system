@@ -7,7 +7,7 @@ import { MAX_QTY, useCart, type CartItem } from "@/lib/cart";
 
 type Part = Omit<CartItem, "quantity">;
 
-// "Add to order" for one part. On a card it is a single button; on the part page it also has a
+// "Add to basket" for one part. On a card it is a single button; on the part page it also has a
 // quantity box. The button says what happened ("Added") and what the next step is.
 export default function AddToOrder({
   part,
@@ -35,7 +35,7 @@ export default function AddToOrder({
   };
 
   const label =
-    flash === "added" ? "Added to your list" : flash === "full" ? "List is full (40 parts)" : inList ? "Add another" : "Add to order";
+    flash === "added" ? "Added to your basket" : flash === "full" ? "Basket is full (40 parts)" : inList ? "Add another" : "Add to basket";
 
   if (variant === "card") {
     return (
@@ -48,7 +48,7 @@ export default function AddToOrder({
               ? "border border-brand bg-brand/25 text-white"
               : "border border-brand bg-brand/10 text-brand"
             : tone === "glass"
-              ? "border border-white/15 bg-white/10 text-white hover:border-brand hover:bg-brand"
+              ? "bg-white/10 text-white hover:border-brand hover:bg-brand"
               : "bg-ink text-white hover:bg-brand"
         }`}
       >
@@ -104,7 +104,7 @@ export default function AddToOrder({
       </div>
       {inList && (
         <p className="mt-3 text-sm text-muted">
-          This part is on your list.{" "}
+          This part is in your basket.{" "}
           <Link href="/order" className="font-semibold text-brand hover:underline">
             Review and send your order →
           </Link>

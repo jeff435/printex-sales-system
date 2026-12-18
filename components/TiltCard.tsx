@@ -38,7 +38,7 @@ export default function TiltCard({ children, className = "" }: { children: React
         onPointerMove={move}
         onPointerLeave={leave}
         style={style}
-        className={`group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-7 shadow-xl shadow-black/30 backdrop-blur-md transition-[transform,border-color] duration-200 ease-out [transform-style:preserve-3d] [transform:rotateX(var(--rx))_rotateY(var(--ry))] hover:border-brand/60 motion-reduce:transform-none ${className}`}
+        className={`group relative h-full overflow-hidden rounded-3xl bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-7 shadow-xl shadow-black/30 backdrop-blur-md transition-[transform,border-color] duration-200 ease-out [transform-style:preserve-3d] [transform:rotateX(var(--rx))_rotateY(var(--ry))] hover:border-brand/60 motion-reduce:transform-none ${className}`}
       >
         {/* light that follows the pointer */}
         <span

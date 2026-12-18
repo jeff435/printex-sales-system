@@ -96,7 +96,7 @@ export default async function PartPage({ params }: Props) {
 
         <div className="mx-auto mt-6 grid max-w-6xl gap-0 px-4 lg:grid-cols-2">
           <div className="relative flex flex-col justify-center pb-10 lg:pb-16">
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/30 blur-3xl" />
+            <div className="aurora pointer-events-none absolute inset-0" />
             <div className="blueprint pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(circle_at_50%_50%,#000_10%,transparent_70%)]" />
             <div className="relative mx-auto flex aspect-square w-full max-w-md items-center justify-center rounded-[2rem] bg-white p-8 shadow-2xl shadow-black/50 ring-1 ring-white/20">
               {main ? (
@@ -125,7 +125,7 @@ export default async function PartPage({ params }: Props) {
             {part.category_name && <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">{part.category_name}</p>}
             <h1 className="mt-2 text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">{part.name}</h1>
             {part.part_number && (
-              <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm">
+              <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/5 px-4 py-1.5 text-sm">
                 <span className="text-white/60">Part number</span> <span className="font-bold">{part.part_number}</span>
               </p>
             )}

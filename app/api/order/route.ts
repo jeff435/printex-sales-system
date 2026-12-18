@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     return slug && Number.isFinite(quantity) && quantity >= 1 ? [{ slug, quantity: Math.min(quantity, 9999) }] : [];
   });
   if (items.length === 0) {
-    return NextResponse.json({ detail: "Your order list is empty. Add at least one part first." }, { status: 422 });
+    return NextResponse.json({ detail: "Your basket is empty. Add at least one part first." }, { status: 422 });
   }
 
   const payload = {

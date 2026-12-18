@@ -3,6 +3,7 @@ import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Assistant from "@/components/Assistant";
 import { CartProvider } from "@/lib/cart";
 import { SITE, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/format";
@@ -46,9 +47,10 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
+    images: ["/opengraph-image"],
   },
 };
 
@@ -74,7 +76,7 @@ const businessSchema = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-KE" className={`${inter.variable} ${instrument.variable}`}>
-      <body className="flex min-h-screen flex-col bg-night">
+      <body className="flex min-h-svh flex-col bg-night">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(businessSchema) }} />
         <a
           href="#main"
@@ -89,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <Footer />
+          <Assistant />
         </CartProvider>
       </body>
     </html>

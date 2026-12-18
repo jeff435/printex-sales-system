@@ -8,7 +8,7 @@ const POPULAR = ["sm-74", "cd-74", "sm-52", "xl-75", "gto-52", "sm-102"];
 export default function Footer() {
   const popular = POPULAR.map((s) => MACHINES.find((m) => m.slug === s)).filter((m): m is (typeof MACHINES)[number] => Boolean(m));
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-night text-white print:hidden">
+    <footer className="relative overflow-hidden bg-night text-white print:hidden">
       <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-2xl font-extrabold tracking-tight">{SITE.legalName}</p>
@@ -65,7 +65,7 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="relative border-t border-white/10 px-4 py-6 text-center text-xs text-white/45">
+      <div className="relative px-4 py-6 text-center text-xs text-white/45">
         <p>© {new Date().getFullYear()} {SITE.legalName}. All rights reserved.</p>
         <p className="mx-auto mt-1.5 max-w-2xl">
           Heidelberg, Speedmaster and other machine names are trademarks of their respective owners. They are used only to

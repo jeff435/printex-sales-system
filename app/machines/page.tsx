@@ -17,9 +17,8 @@ export default function MachinesPage() {
     <>
       <section className="relative overflow-hidden bg-night pb-24 pt-36 text-white">
         <div className="blueprint pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_50%_20%,#000_20%,transparent_80%)]" />
-        <div className="drift pointer-events-none absolute -left-20 top-20 h-96 w-96 rounded-full bg-brand/25 blur-3xl" />
+        <div className="aurora pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">Machines</p>
           <h1 className="mt-3 max-w-4xl text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-8xl">
             Every press we <span className="serif ember-text text-[1.1em] font-normal">keep running.</span>
           </h1>
@@ -30,7 +29,7 @@ export default function MachinesPage() {
           <ul className="mt-8 flex flex-wrap gap-2" aria-label="Jump to a format">
             {FORMAT_LANES.map((lane) => (
               <li key={lane.id}>
-                <a href={`#lane-${lane.id}`} className="inline-block rounded-full border border-white/20 px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand">
+                <a href={`#lane-${lane.id}`} className="inline-block rounded-full px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand">
                   {lane.label.split(" · ")[0]}
                 </a>
               </li>
@@ -45,7 +44,7 @@ export default function MachinesPage() {
           const machines = MACHINES.filter((m) => m.formatClass === lane.id);
           if (machines.length === 0) return null;
           return (
-            <section key={lane.id} id={`lane-${lane.id}`} className="scroll-mt-24 border-t border-white/10 py-14" aria-labelledby={`h-${lane.id}`}>
+            <section key={lane.id} id={`lane-${lane.id}`} className="scroll-mt-24 py-14" aria-labelledby={`h-${lane.id}`}>
               <div className="mx-auto max-w-6xl px-4">
                 <Reveal className="flex flex-wrap items-end justify-between gap-3">
                   <h2 id={`h-${lane.id}`} className="text-3xl font-extrabold tracking-tight sm:text-4xl">{lane.label}</h2>
@@ -57,7 +56,7 @@ export default function MachinesPage() {
                       <Reveal delay={(i % 3) * 70} className="h-full">
                         <Link
                           href={`/machines/${m.slug}`}
-                          className="group relative flex h-full min-h-56 flex-col overflow-hidden rounded-3xl border border-white/10 bg-panel p-6 transition duration-300 hover:-translate-y-1.5 hover:border-brand/70"
+                          className="group relative flex h-full min-h-56 flex-col overflow-hidden rounded-3xl bg-panel p-6 transition duration-300 hover:-translate-y-1.5 hover:border-brand/70"
                         >
                           <span className="pointer-events-none absolute -right-3 -top-6 text-[8rem] font-black leading-none text-white/[0.05] transition group-hover:text-brand/25">
                             {m.name.split(" ").pop()}
@@ -68,7 +67,7 @@ export default function MachinesPage() {
                           <span className="mt-3 text-sm text-white/65">{m.blurb}</span>
                           <span className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm font-bold">
                             <span className="text-white/45">{m.format}</span>
-                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 transition group-hover:rotate-45 group-hover:border-brand group-hover:bg-brand">
+                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition group-hover:rotate-45 group-hover:border-brand group-hover:bg-brand">
                               <ArrowUpRight size={18} aria-hidden />
                             </span>
                           </span>
@@ -82,10 +81,10 @@ export default function MachinesPage() {
           );
         })}
 
-        <section className="border-t border-white/10 pt-14">
+        <section className="pt-14">
           <div className="mx-auto max-w-6xl px-4">
             <div className="relative overflow-hidden rounded-3xl bg-panel p-8 sm:p-12">
-              <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-brand/30 blur-3xl" />
+              <div className="aurora pointer-events-none absolute inset-0" />
               <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Your machine is not <span className="serif text-[1.1em] font-normal text-amber">listed?</span>
               </h2>

@@ -49,7 +49,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {/* Each category gets a banner dominated by its own giant letter. */}
       <section className="relative overflow-hidden bg-night pb-14 pt-36 text-white">
         <div className="blueprint pointer-events-none absolute inset-0 opacity-50" />
-        <div className="drift pointer-events-none absolute -right-10 -top-10 h-80 w-80 rounded-full bg-brand/30 blur-3xl" />
+        <div className="aurora pointer-events-none absolute inset-0" />
         <span className="pointer-events-none absolute -bottom-16 right-2 select-none text-[18rem] font-black leading-none text-white/[0.06] sm:text-[24rem]" aria-hidden>
           {initial}
         </span>
@@ -62,7 +62,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-7xl">{category.name}</h1>
           {category.description && <p className="prose-lines mt-4 text-lg text-white/70">{category.description}</p>}
           {result && (
-            <p className="mt-5 inline-flex rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-bold" aria-live="polite">
+            <p className="mt-5 inline-flex rounded-full bg-white/5 px-4 py-1.5 text-sm font-bold" aria-live="polite">
               {result.total.toLocaleString("en-KE")} {result.total === 1 ? "part" : "parts"}
             </p>
           )}
@@ -70,7 +70,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             <ul className="mt-6 flex flex-wrap gap-2">
               {category.children.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/categories/${c.slug}`} className="inline-block rounded-full border border-white/20 px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand">
+                  <Link href={`/categories/${c.slug}`} className="inline-block rounded-full px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand">
                     {c.name}
                   </Link>
                 </li>

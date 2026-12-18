@@ -66,7 +66,7 @@ export default async function MachinePage({ params }: Props) {
 
       <section className="relative overflow-hidden bg-night pb-24 pt-36 text-white">
         <div className="blueprint pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_70%_30%,#000_15%,transparent_75%)]" />
-        <div className="drift pointer-events-none absolute -right-16 -top-16 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
+        <div className="aurora pointer-events-none absolute inset-0" />
         <span className="pointer-events-none absolute -bottom-8 right-2 select-none text-[11rem] font-black leading-none text-white/[0.06] sm:text-[20rem]" aria-hidden>
           {machine.name.split(" ").pop()}
         </span>
@@ -85,7 +85,7 @@ export default async function MachinePage({ params }: Props) {
           </p>
           <dl className="mt-7 flex flex-wrap gap-3">
             {specs.map(([k, v]) => (
-              <div key={k} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 backdrop-blur">
+              <div key={k} className="rounded-2xl bg-white/5 px-4 py-2.5 backdrop-blur">
                 <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{k}</dt>
                 <dd className="font-bold">{v}</dd>
               </div>
@@ -132,7 +132,7 @@ export default async function MachinePage({ params }: Props) {
         <section className="mx-auto mt-16 max-w-6xl px-4">
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] bg-night p-8 text-white sm:p-12">
-              <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-brand/30 blur-3xl" />
+              <div className="aurora pointer-events-none absolute inset-0" />
               <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Not sure a part fits your <span className="serif text-[1.1em] font-normal text-amber">{machine.name}?</span>
               </h2>

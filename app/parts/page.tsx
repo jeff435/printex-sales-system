@@ -62,7 +62,7 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
   return (
     <div className="bg-night text-white">
       <div className="relative overflow-hidden pb-10 pt-36">
-        <div className="drift pointer-events-none absolute -right-16 top-10 h-80 w-80 rounded-full bg-brand/25 blur-3xl" />
+        <div className="aurora pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4">
           <nav aria-label="Breadcrumb" className="text-sm text-white/55">
             <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span> <span className="text-white/80">Search every part</span>
@@ -88,11 +88,11 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
       </div>
 
       {/* Filters on the left from desktop width, results on the right. */}
-      <div className="border-t border-white/10 pb-24 pt-10">
+      <div className="pb-24 pt-10">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-[17rem_1fr]">
           {categories.length > 0 && (
             <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Filter by category">
-              <details className="group rounded-2xl border border-white/10 bg-white/[0.06] p-3 text-white backdrop-blur-md" open>
+              <details className="group rounded-2xl bg-white/[0.06] p-3 text-white backdrop-blur-md" open>
                 <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/55 lg:pointer-events-none">
                   Category
                   <span className="text-white/40 transition group-open:rotate-180 lg:hidden" aria-hidden>▾</span>

@@ -36,7 +36,7 @@ function messageFrom(data: unknown, status: number): string {
     return (data as { detail: string }).detail;
   }
   if (status === 429) return "You have sent several orders recently. Please call us if you need to add more.";
-  if (status >= 500) return "Our server is waking up after a rest. Wait a few seconds and press Send again — your list is safe.";
+  if (status >= 500) return "Our server is waking up after a rest. Wait a few seconds and press Send again — your basket is safe.";
   return "We could not send your order. Check your details and try again.";
 }
 
@@ -143,7 +143,7 @@ export default function OrderClient() {
       }
       setFailure(messageFrom(data, res.status));
     } catch {
-      setFailure("We could not reach the site. Check your internet connection and press Send again — your list is safe.");
+      setFailure("We could not reach the site. Check your internet connection and press Send again — your basket is safe.");
     } finally {
       setSending(false);
     }
@@ -156,9 +156,9 @@ export default function OrderClient() {
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand/10 text-brand">
           <ImageOff size={30} aria-hidden />
         </span>
-        <h2 className="mt-5 text-2xl font-extrabold">Your order list is empty</h2>
+        <h2 className="mt-5 text-2xl font-extrabold">Your basket is empty</h2>
         <p className="mx-auto mt-2 max-w-md text-muted">
-          Find a part and press <strong>Add to order</strong>. It lands here, where you can change quantities and send it to us.
+          Find a part and press <strong>Add to basket</strong>. It lands here, where you can change quantities and send it to us.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href="/categories" className="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-bold text-white transition hover:bg-brand-dark">
@@ -180,10 +180,10 @@ export default function OrderClient() {
       {/* ── Step 1: the list ─────────────────────────────────────────────── */}
       <section aria-labelledby="step1">
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">Step 1 of 2</p>
-        <h2 id="step1" className="mt-1 text-2xl font-extrabold tracking-tight">Check your list</h2>
+        <h2 id="step1" className="mt-1 text-2xl font-extrabold tracking-tight">Check your basket</h2>
 
         {!ready ? (
-          <p className="mt-6 flex items-center gap-2 text-muted"><Loader2 className="animate-spin" size={18} aria-hidden /> Loading your list…</p>
+          <p className="mt-6 flex items-center gap-2 text-muted"><Loader2 className="animate-spin" size={18} aria-hidden /> Loading your basket…</p>
         ) : (
           <ul className="mt-5 space-y-3">
             {items.map((i) => (

@@ -159,6 +159,36 @@ export async function postOrder(payload: unknown): Promise<{ status: number; dat
   return last;
 }
 
+/** Where an order is, from the reference and the phone number it was placed with. */
+export interface OrderTrack {
+  reference: string;
+  status: "new" | "contacted" | "quoted" | "closed" | "cancelled";
+  created_at: string;
+  updated_at: string;
+  items: { name: string; part_number: string | null; quantity: number }[];
+}
+
+/** Returns null when no order matches the reference and phone together. Never cached. */
+export async function trackOrder(reference: string, phone: string): Promise<OrderTrack | null> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(API + "/public/orders/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ reference, phone }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(25000),
+      });
+      if (res.status === 404 || res.status === 422) return null;
+      if (res.ok) return (await res.json()) as OrderTrack;
+    } catch {
+      // no answer in time: try once more
+    }
+    if (attempt === 0) await sleep(3000);
+  }
+  throw new Error("The order service could not be reached");
+}
+
 export const getParts = (
   params: { search?: string; category?: string; page?: number; limit?: number },
   opts?: { tries?: number; timeoutMs?: number },
