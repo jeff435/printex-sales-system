@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, ClipboardList, Cog, PackageSearch } from "lucide-react";
+import { ArrowRight, ClipboardCheck, ClipboardList, PackageSearch } from "lucide-react";
 import { getCategories, getParts } from "@/lib/inventory";
 import { SITE, SITE_URL } from "@/lib/site";
 import { MACHINES } from "@/lib/machines";
 import { jsonLd } from "@/lib/format";
 import InstantSearch from "@/components/InstantSearch";
 import Reveal from "@/components/Reveal";
-import CountUp from "@/components/CountUp";
 import PartCard from "@/components/PartCard";
 import PressCanvas from "@/components/three/PressCanvas";
 
@@ -52,7 +51,6 @@ export default async function HomePage() {
   );
 
   const featured = MACHINES.filter((m) => ["sm-74", "cd-74", "sm-52", "xl-75", "gto-52", "sm-102"].includes(m.slug));
-  const ticker = MACHINES.filter((m) => m.formatClass !== "other").map((m) => `${m.brand} ${m.name}`);
 
   return (
     <>
@@ -95,15 +93,7 @@ export default async function HomePage() {
 
             {/* The 3D press sits in a frosted glass card with live numbers floating on it. */}
             <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/[0.05] backdrop-blur-md">
-              <PressCanvas mode="hero" className="relative h-[280px] sm:h-[340px]" label="A 3D model of a printing press unit, slowly turning" />
-              <div className="pointer-events-none absolute left-3 top-3 rounded-2xl border border-white/15 bg-black/40 px-4 py-2.5 backdrop-blur-xl">
-                <p className="text-2xl font-extrabold leading-none"><CountUp to={latest?.total ?? 0} /></p>
-                <p className="mt-0.5 text-xs text-white/60">parts listed</p>
-              </div>
-              <div className="pointer-events-none absolute bottom-3 right-3 rounded-2xl border border-white/15 bg-black/40 px-4 py-2.5 backdrop-blur-xl">
-                <p className="text-2xl font-extrabold leading-none"><CountUp to={MACHINES.length} suffix="+" /></p>
-                <p className="mt-0.5 text-xs text-white/60">machines covered</p>
-              </div>
+              <PressCanvas mode="hero" className="relative h-[320px] sm:h-[420px]" label="A 3D model of a printing press unit, slowly turning" />
             </div>
           </div>
         </section>
@@ -136,7 +126,7 @@ export default async function HomePage() {
               </h2>
             </div>
             <Link href="/parts" className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">
-              See all {latest?.total ? latest.total.toLocaleString("en-KE") : ""} parts <ArrowRight size={16} aria-hidden />
+              See all parts <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
           {parts.length > 0 ? (
@@ -171,21 +161,33 @@ export default async function HomePage() {
             </section>
           ))}
 
-        {/* ── Machine ticker ─────────────────────────────────────────────────── */}
-        <div className="marquee mt-16 overflow-hidden border-y border-white/10 py-4" aria-label="Machines we supply parts for">
-          <div className="marquee-track" aria-hidden>
-            {[0, 1].map((copy) => (
-              <ul key={copy} className="flex shrink-0 items-center">
-                {ticker.map((word) => (
-                  <li key={`${copy}-${word}`} className="flex items-center whitespace-nowrap">
-                    <span className="px-5 text-lg font-bold uppercase tracking-[0.14em] text-white/70">{word}</span>
-                    <Cog size={16} className="text-brand" />
-                  </li>
-                ))}
-              </ul>
-            ))}
+        {/* ── Parts up close: a second 3D scene ──────────────────────────────── */}
+        <section className="mx-auto max-w-6xl px-4 pt-16" aria-labelledby="closeup-heading">
+          <div className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-white/[0.04] backdrop-blur-md">
+            <div className="blueprint pointer-events-none absolute inset-0 opacity-30" />
+            <div className="relative px-6 pt-8 text-center sm:px-10">
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">Up close</p>
+              <h2 id="closeup-heading" className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                The small parts that <span className="serif text-[1.1em] font-normal text-amber">stop a press.</span>
+              </h2>
+            </div>
+            <PressCanvas mode="parts" className="relative h-[240px] sm:h-[300px]" label="A bearing, a spring, a gear and a bolt turning in 3D" />
+            <ul className="relative grid grid-cols-2 gap-2 px-4 pb-6 sm:grid-cols-4 sm:px-8">
+              {[
+                ["Bearings", "bearing"],
+                ["Springs", "spring"],
+                ["Gears", "gear"],
+                ["Bolts & screws", "screw"],
+              ].map(([label, q]) => (
+                <li key={q}>
+                  <Link href={`/parts?q=${q}`} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold transition hover:border-brand hover:bg-brand/20">
+                    {label} <ArrowRight size={15} aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        </section>
 
         {/* ── Machines ───────────────────────────────────────────────────────── */}
         <section className="pt-14" aria-labelledby="machines-heading">
@@ -197,7 +199,7 @@ export default async function HomePage() {
               </h2>
             </div>
             <Link href="/machines" className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">
-              All {MACHINES.length} machines <ArrowRight size={16} aria-hidden />
+              All machines <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
           <ul className="mx-auto mt-6 flex max-w-6xl snap-x gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:thin]">
@@ -263,6 +265,7 @@ export default async function HomePage() {
 
         {/* ── Closing ────────────────────────────────────────────────────────── */}
         <section className="relative mt-16 overflow-hidden px-4 pt-6">
+          <PressCanvas mode="gears" className="pointer-events-none absolute -right-10 top-0 hidden h-[420px] w-[420px] opacity-70 lg:block" label="Turning 3D gears" />
           <div className="relative z-10 mx-auto max-w-3xl pb-40 text-center">
             <h2 className="text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
               Cannot find <span className="serif ember-text text-[1.12em] font-normal">the part?</span>

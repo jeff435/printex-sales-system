@@ -4,6 +4,7 @@ import CartButton from "@/components/CartButton";
 import MobileMenu from "@/components/MobileMenu";
 
 const NAV = [
+  { href: "/", label: "Home" },
   { href: "/categories", label: "Categories" },
   { href: "/machines", label: "Machines" },
   { href: "/about", label: "About" },

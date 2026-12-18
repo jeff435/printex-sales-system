@@ -7,27 +7,30 @@ import PressCanvas from "@/components/three/PressCanvas";
 
 const HEADER_PX = 76; // space taken by the floating site header (see components/Header.tsx)
 
-// What each part of a sheetfed offset press does — general press knowledge, not a claim about any
-// particular machine. Each step links to the matching parts in the catalogue.
+// What each group of parts does on a sheetfed offset press — general press knowledge, not a claim
+// about any particular machine. The order matches the order the model comes apart as you scroll.
 const STEPS = [
   {
-    kicker: "Step 1",
-    title: "The plate cylinder",
-    text: "Carries the printing plate with your image on it. Its bearings and gears have to be exact, or the print drifts out of register.",
+    title: "The drive gears",
+    text: "They lock every cylinder to the same turn of the press. A worn tooth or a loose key shows up as print that drifts out of register.",
+    q: "gear",
+    cta: "See gears",
+  },
+  {
+    title: "Side frames and bearings",
+    text: "The cast frames hold the bearings the cylinder journals turn in. When a bearing wears, the cylinder wanders and the print goes soft.",
     q: "bearing",
     cta: "See bearings",
   },
   {
-    kicker: "Step 2",
-    title: "The blanket cylinder",
-    text: "Takes the inked image from the plate and passes it on to the sheet. Springs, screws and rollers set the pressure it works at.",
-    q: "spring",
-    cta: "See springs & screws",
+    title: "Bearer rings",
+    text: "Hardened rings at each end of a cylinder. They run against each other and keep the cylinders the right distance apart.",
+    q: "ring",
+    cta: "See rings",
   },
   {
-    kicker: "Step 3",
-    title: "The impression cylinder",
-    text: "Holds the sheet against the blanket. Its grippers clamp the paper edge and carry it through the press, thousands of times an hour.",
+    title: "Cylinders and grippers",
+    text: "The plate, blanket and impression cylinders pass the image to the sheet. The grippers clamp the paper edge and carry it through, thousands of times an hour.",
     q: "gripper",
     cta: "See grippers",
   },
@@ -66,44 +69,48 @@ export default function ExplodeStory() {
   const current = STEPS[step];
 
   return (
-    <section ref={section} className="relative h-[260vh] bg-night text-white" aria-labelledby="story-heading">
+    <section ref={section} className="relative h-[420vh] bg-night text-white" aria-labelledby="story-heading">
       <div className="sticky top-[76px] h-[calc(100vh-76px)] overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(255,61,0,0.22),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_60%_45%,rgba(255,61,0,0.2),transparent_62%)]" />
+        <div className="blueprint pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_60%_50%,#000_10%,transparent_70%)]" />
 
-        <div className="mx-auto grid h-full max-w-6xl grid-rows-[1fr_auto] px-4 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-1">
-          <div className="order-2 flex flex-col justify-center pb-8 lg:order-1 lg:pb-0">
-            <h2 id="story-heading" className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">
-              How a press works
+        {/* The machine fills the whole stage; the words sit on top in a glass card. */}
+        <PressCanvas
+          mode="explode"
+          progress={progress}
+          className="absolute inset-0"
+          label="A 3D model of a printing unit that comes apart as you scroll"
+        />
+
+        <div className="pointer-events-none relative mx-auto flex h-full max-w-6xl items-end px-4 pb-6 lg:items-center lg:pb-0">
+          <div className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/15 bg-black/45 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl">
+            <h2 id="story-heading" className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
+              Inside the press
             </h2>
-            <div className="mt-4" aria-live="polite">
-              <p className="text-sm font-semibold text-white/60">{current.kicker} of 3</p>
-              <h3 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{current.title}</h3>
-              <p className="mt-3 max-w-md text-lg text-white/75">{current.text}</p>
+            <div className="mt-3" aria-live="polite">
+              <p className="text-xs font-semibold text-white/55">
+                Step {step + 1} of {STEPS.length}
+              </p>
+              <h3 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{current.title}</h3>
+              <p className="mt-2 text-white/75">{current.text}</p>
               <Link
                 href={`/parts?q=${current.q}`}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark"
               >
                 {current.cta} <ArrowRight size={18} aria-hidden />
               </Link>
             </div>
-            <ol className="mt-8 flex gap-2" aria-label="Progress">
+            <ol className="mt-5 flex gap-2" aria-label="Progress">
               {STEPS.map((s, i) => (
                 <li
                   key={s.title}
-                  className={`h-1.5 w-12 rounded-full transition-colors ${i <= step ? "bg-brand" : "bg-white/20"}`}
+                  className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-brand" : "bg-white/20"}`}
                   aria-current={i === step ? "step" : undefined}
                 />
               ))}
             </ol>
-            <p className="mt-6 text-xs text-white/45">Keep scrolling: the machine comes apart so you can see each part.</p>
+            <p className="mt-3 text-xs text-white/45">Keep scrolling: the machine comes apart piece by piece.</p>
           </div>
-
-          <PressCanvas
-            mode="explode"
-            progress={progress}
-            className="relative order-1 min-h-0 lg:order-2"
-            label="A 3D model of a printing unit that comes apart as you scroll"
-          />
         </div>
       </div>
     </section>

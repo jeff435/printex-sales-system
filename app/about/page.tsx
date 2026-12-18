@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Camera, ClipboardCheck, ClipboardList, FileText, PackageCheck, PackageSearch, Search, Wrench, Cog } from "lucide-react";
-import { getCategories, getParts } from "@/lib/inventory";
+import { ArrowRight, Camera, ClipboardCheck, ClipboardList, FileText, PackageCheck, PackageSearch, Search, Wrench } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { MACHINES } from "@/lib/machines";
 import EnquiryButtons from "@/components/EnquiryButtons";
 import Reveal from "@/components/Reveal";
-import CountUp from "@/components/CountUp";
+import TiltCard from "@/components/TiltCard";
 import ScrollTimeline from "@/components/ScrollTimeline";
 import ExplodeStory from "@/components/three/ExplodeStory";
 
@@ -18,11 +17,9 @@ export const metadata: Metadata = {
 
 export const revalidate = 600;
 
-const WORDS = ["Spare parts", "Part identification", "Quotes & invoices", "Heidelberg presses", "Cutters & folders", "Nairobi, Kenya"];
+const WORDS = ["Spare parts", "Part identification", "Quotes & invoices", "Cutters & folders", "Nairobi, Kenya"];
 
-export default async function AboutPage() {
-  const [categories, parts] = await Promise.all([getCategories().catch(() => []), getParts({ limit: 1 }).catch(() => null)]);
-
+export default function AboutPage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
@@ -39,52 +36,39 @@ export default async function AboutPage() {
             press stops, the right part is the whole problem. Finding it, naming it correctly and getting a clear price is what we do.
           </p>
 
-          <dl className="mt-12 grid gap-4 sm:grid-cols-3">
-            {[
-              { n: parts?.total ?? 0, label: "parts in the catalogue" },
-              { n: categories.length, label: "categories" },
-              { n: MACHINES.length, label: "machines covered", suffix: "+" },
-            ].map((s, i) => (
-              <Reveal key={s.label} delay={i * 90}>
-                <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-                  <dt className="text-sm font-semibold text-white/60">{s.label}</dt>
-                  <dd className="mt-1 text-6xl font-extrabold tracking-tight">
-                    <CountUp to={s.n} suffix={s.suffix} />
-                  </dd>
-                </div>
-              </Reveal>
-            ))}
-          </dl>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/parts" className="shine inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 font-bold transition hover:bg-brand-dark">
+              Browse parts <ArrowRight size={18} aria-hidden />
+            </Link>
+            <Link href="/contact" className="inline-flex rounded-xl border border-white/20 px-6 py-3.5 font-bold transition hover:bg-white/10">
+              Talk to us
+            </Link>
+          </div>
         </div>
         <div className="heat absolute inset-x-0 bottom-0 h-24" aria-hidden />
       </section>
 
-      {/* ── Ticker ───────────────────────────────────────────────────────────── */}
-      <div className="marquee marquee-fast marquee-reverse overflow-hidden bg-brand py-3 text-white" aria-hidden>
-        <div className="marquee-track">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="flex shrink-0 items-center">
-              {WORDS.map((w) => (
-                <li key={`${copy}-${w}`} className="flex items-center whitespace-nowrap text-sm font-extrabold uppercase tracking-[0.18em]">
-                  <span className="px-6">{w}</span>
-                  <Cog size={16} className="text-white/70" />
-                </li>
-              ))}
-            </ul>
+      {/* ── A quiet strip of what we do ──────────────────────────────────────── */}
+      <div className="border-y border-white/10 bg-night py-3" aria-label="What we do">
+        <ul className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-8 gap-y-1 px-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/40">
+          {WORDS.map((w) => (
+            <li key={w}>{w}</li>
           ))}
-        </div>
+        </ul>
       </div>
 
       {/* ── How a press works (scroll story, 3D) ─────────────────────────────── */}
       <ExplodeStory />
 
       {/* ── What we do ───────────────────────────────────────────────────────── */}
-      <section className="bg-cream px-4 py-24" aria-labelledby="do-heading">
-        <div className="mx-auto max-w-6xl">
+      <section className="relative overflow-hidden bg-night px-4 py-24 text-white" aria-labelledby="do-heading">
+        <div className="blueprint pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_50%_30%,#000_10%,transparent_70%)]" />
+        <div className="drift pointer-events-none absolute -left-24 top-20 h-96 w-96 rounded-full bg-brand/20 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl">
           <Reveal>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">What we actually do</p>
             <h2 id="do-heading" className="mt-2 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
-              Six things, <span className="serif text-[1.1em] font-normal text-brand">done properly.</span>
+              Six things, <span className="serif ember-text text-[1.1em] font-normal">done properly.</span>
             </h2>
           </Reveal>
           <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -98,14 +82,13 @@ export default async function AboutPage() {
             ].map(({ icon: Icon, title, text }, i) => (
               <li key={title}>
                 <Reveal delay={(i % 3) * 80} className="h-full">
-                  <div className="group relative h-full overflow-hidden rounded-3xl border border-line bg-white p-7 transition duration-300 hover:-translate-y-1.5 hover:border-brand/60 hover:shadow-xl hover:shadow-brand/10">
-                    <span className="absolute -right-3 -top-4 text-8xl font-black text-ink/[0.04]" aria-hidden>{i + 1}</span>
-                    <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-night text-white transition group-hover:bg-brand">
+                  <TiltCard>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/30">
                       <Icon size={24} aria-hidden />
                     </span>
-                    <h3 className="relative mt-5 text-xl font-extrabold">{title}</h3>
-                    <p className="relative mt-2 text-muted">{text}</p>
-                  </div>
+                    <h3 className="mt-5 text-xl font-extrabold">{title}</h3>
+                    <p className="mt-2 text-white/65">{text}</p>
+                  </TiltCard>
                 </Reveal>
               </li>
             ))}
@@ -114,7 +97,7 @@ export default async function AboutPage() {
       </section>
 
       {/* ── Timeline ─────────────────────────────────────────────────────────── */}
-      <section className="bg-night px-4 py-24 text-white" aria-labelledby="path-heading">
+      <section className="border-t border-white/10 bg-night px-4 py-24 text-white" aria-labelledby="path-heading">
         <div className="mx-auto max-w-4xl">
           <Reveal>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">The path</p>
