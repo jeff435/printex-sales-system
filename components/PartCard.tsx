@@ -5,10 +5,13 @@ import { mediaUrl } from "@/lib/inventory";
 import { formatKes } from "@/lib/format";
 import AvailabilityBadge from "@/components/AvailabilityBadge";
 
-export default function PartCard({ part }: { part: PublicPart }) {
+export default function PartCard({ part, index = 0 }: { part: PublicPart; index?: number }) {
   const image = mediaUrl(part.thumbnail_url);
   return (
-    <li className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-brand/40 hover:shadow-lg hover:shadow-black/5">
+    <li
+      className="rise group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-brand/10"
+      style={{ animationDelay: `${Math.min(index, 14) * 45}ms` }}
+    >
       <div className="flex aspect-square items-center justify-center bg-soft p-3">
         {image ? (
           // Plain <img>: the photos live on the inventory's host, and this keeps the site free of

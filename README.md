@@ -15,6 +15,20 @@ It has **no database of its own**. Every part, price and stock level comes live 
 
 Change a part in the inventory and the website follows within about five minutes.
 
+## Look and feel
+
+- **3D** (`components/three/`): a printing unit built from plain geometry in the browser (three.js via
+  `@react-three/fiber`) — no model files to download. It turns on the home page, comes apart as you
+  scroll on the About page (`ExplodeStory`), and shows meshing gears on Contact. It loads only in the
+  browser, only while on screen, and is replaced by an animated illustration for visitors with
+  reduced-motion, data-saver, no WebGL, or if it ever fails.
+- **Instant search** (`components/InstantSearch.tsx`, `app/api/search`): matching parts appear while you
+  type; without JavaScript the Search button opens the normal results page.
+- **Machine pages** (`lib/machines.ts`, `app/machines/`): one landing page per press (SM 74, CD 74,
+  SM 52) for searches like "Speedmaster SM 74 spare parts Kenya". Edit `lib/machines.ts` to add or
+  correct a machine; only facts confirmed by the maker's own material are stated as facts.
+- **Share preview and tab icon** are generated in `app/opengraph-image.tsx` and `app/icon.tsx`.
+
 ## What visitors never see
 
 The public API is a whitelist. It never sends buying prices, suppliers, SKUs, register notes

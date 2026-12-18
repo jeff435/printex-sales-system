@@ -82,14 +82,19 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * and THROWS if the inventory cannot be reached after a few tries — so Next keeps serving
  * the last good copy of a page instead of caching an empty one.
  */
-async function get<T>(path: string, revalidate: number): Promise<T | null> {
+async function get<T>(
+  path: string,
+  revalidate: number,
+  opts: { tries?: number; timeoutMs?: number } = {},
+): Promise<T | null> {
+  const tries = opts.tries ?? 3;
   let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     try {
       const res = await fetch(API + path, {
         headers: { Accept: "application/json" },
         next: { revalidate },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 15000),
       });
       if (res.status === 404) return null;
       if (res.ok) return (await res.json()) as T;
@@ -97,7 +102,7 @@ async function get<T>(path: string, revalidate: number): Promise<T | null> {
     } catch (error) {
       lastError = error;
     }
-    if (attempt < 2) await sleep(2500);
+    if (attempt < tries - 1) await sleep(2500);
   }
   throw lastError instanceof Error ? lastError : new Error("The inventory could not be reached");
 }
@@ -111,8 +116,10 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : "";
 };
 
-export const getParts = (params: { search?: string; category?: string; page?: number; limit?: number }) =>
-  get<PublicPage>("/public/parts" + qs(params), 300);
+export const getParts = (
+  params: { search?: string; category?: string; page?: number; limit?: number },
+  opts?: { tries?: number; timeoutMs?: number },
+) => get<PublicPage>("/public/parts" + qs(params), 300, opts);
 
 export const getPart = (slug: string) => get<PublicPartDetail>("/public/parts/" + encodeURIComponent(slug), 300);
 

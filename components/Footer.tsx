@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SITE, phoneHref } from "@/lib/site";
+import { MACHINES } from "@/lib/machines";
 
 export default function Footer() {
   return (
     <footer className="mt-20 bg-ink text-white">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-lg font-bold">{SITE.legalName}</p>
           <p className="mt-2 max-w-xs text-sm text-white/70">{SITE.description}</p>
@@ -17,6 +18,15 @@ export default function Footer() {
             <li><Link href="/parts" className="hover:text-brand">All parts</Link></li>
             <li><Link href="/about" className="hover:text-brand">About us</Link></li>
             <li><Link href="/contact" className="hover:text-brand">Contact &amp; quotes</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-white/60">Parts by machine</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {MACHINES.map((m) => (
+              <li key={m.slug}><Link href={`/machines/${m.slug}`} className="hover:text-brand">{m.full} parts</Link></li>
+            ))}
           </ul>
         </div>
 
@@ -46,8 +56,12 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} {SITE.legalName}. All rights reserved.
+      <div className="border-t border-white/10 px-4 py-5 text-center text-xs text-white/50">
+        <p>© {new Date().getFullYear()} {SITE.legalName}. All rights reserved.</p>
+        <p className="mx-auto mt-1.5 max-w-2xl">
+          Heidelberg and Speedmaster are trademarks of their respective owners. Machine names are used only to show which
+          presses our parts are for.
+        </p>
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { flattenCategories, getCategories, getSitemapParts } from "@/lib/inventory";
 import { SITE_URL } from "@/lib/site";
+import { MACHINES } from "@/lib/machines";
 
 // Rebuilt at most once an hour. If the inventory cannot be reached the sitemap still lists
 // the fixed pages rather than failing, so Google never sees an error here.
@@ -11,6 +12,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/parts`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/machines`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...MACHINES.map((m) => ({
+      url: `${SITE_URL}/machines/${m.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
   ];
