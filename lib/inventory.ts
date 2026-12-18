@@ -60,12 +60,19 @@ const ORIGIN = (() => {
   }
 })();
 
-/** Photos saved by the inventory come as "/media/…"; make them absolute. */
+/**
+ * The inventory's website — where the built-in catalogue photos (/parts/catalogue/…) are served from.
+ * Photos uploaded through the inventory's upload button (/media/…) live on its backend instead.
+ */
+const WEB_ORIGIN = (process.env.INVENTORY_WEB_URL || "https://printex-new-inventory-system.vercel.app").replace(/\/+$/, "");
+
+/** Turns a photo path from the inventory into an address a visitor's browser can open. */
 export function mediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
   if (path.startsWith("//")) return "https:" + path;
-  return path.startsWith("/") ? ORIGIN + path : path;
+  if (path.startsWith("/media/")) return ORIGIN + path; // uploaded photos: the backend
+  return path.startsWith("/") ? WEB_ORIGIN + path : path; // catalogue photos: the inventory website
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

@@ -26,6 +26,7 @@ request*. To hide prices as well, set `PUBLIC_SHOW_PRICES=false` on the inventor
 | Variable                | What it is                                                      |
 | ----------------------- | --------------------------------------------------------------- |
 | `INVENTORY_API_URL`     | The inventory's API address (server side only)                  |
+| `INVENTORY_WEB_URL`     | The inventory's website, where the built-in part photos live    |
 | `NEXT_PUBLIC_SITE_URL`  | This website's final address, no trailing slash                 |
 | `NEXT_PUBLIC_PHONE`     | Shown phone number (optional)                                   |
 | `NEXT_PUBLIC_WHATSAPP`  | Digits only with country code, e.g. `254700000000` (optional)   |
