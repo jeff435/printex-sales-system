@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #ff3d00;
-  --color-brand-dark: #d93300;
-  --color-ink: #14151a;
-  --color-muted: #5b6068;
-  --color-line: #e6e8eb;
-  --color-soft: #f5f6f8;
+  --color-brand: #ff4d1a;
+  --color-brand-dark: #d93a0d;
+  --color-amber: #ffb020;
+  --color-ink: #0f1013;
+  --color-night: #0a0a0c;
+  --color-panel: #131318;
+  --color-cream: #f5f2ec;
+  --color-muted: #666b73;
+  --color-line: #e2ded5;
+  --color-soft: #efebe3;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -15,7 +20,7 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -33,6 +38,61 @@ body {
   max-width: 65ch;
 }
 
+/* The accent word in a headline: an italic serif, like the reference designs. */
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Warm gradient text. */
+.ember-text {
+  background: linear-gradient(100deg, #ffb020 0%, #ff4d1a 60%, #ff2d6f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The glowing, pixelated heat band along the bottom of dark sections. */
+/* Always used together with a positioning class (absolute / relative) so the pixel layer can fill it. */
+.heat {
+  background:
+    radial-gradient(90% 120% at 50% 130%, #ffe29a 0%, #ffb020 22%, #ff4d1a 45%, rgba(255, 77, 26, 0) 72%);
+}
+.heat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#0a0a0c 1.5px, transparent 1.5px),
+    linear-gradient(90deg, #0a0a0c 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(to top, transparent 0%, #000 90%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 90%);
+  opacity: 0.85;
+}
+
+/* Blueprint grid. */
+.blueprint {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.blueprint-light {
+  background-image:
+    linear-gradient(rgba(15, 16, 19, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 16, 19, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Outlined giant text (machine names in the ticker). */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
+}
+
 /* Cards arrive one after another instead of all at once. The delay is set per card. */
 @keyframes rise {
   from {
@@ -48,7 +108,7 @@ body {
   animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Part-family ticker: the list is rendered twice, so sliding it by half loops without a jump. */
+/* Tickers: the list is rendered twice, so sliding it by half loops without a jump. */
 @keyframes marquee {
   to {
     transform: translateX(-50%);
@@ -58,6 +118,12 @@ body {
   display: flex;
   width: max-content;
   animation: marquee 45s linear infinite;
+}
+.marquee-fast .marquee-track {
+  animation-duration: 28s;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
 }
 .marquee:hover .marquee-track {
   animation-play-state: paused;
@@ -88,6 +154,69 @@ body {
 }
 .drift {
   animation: drift 14s ease-in-out infinite;
+}
+
+/* Cards that bob gently. */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+.bob {
+  animation: bob 6s ease-in-out infinite;
+}
+
+/* A highlight that sweeps across a button now and then. */
+@keyframes sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: sweep 3.8s ease-in-out infinite;
+}
+
+/* A dot that pulses, for "live" markers. */
+@keyframes ping-soft {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.ping-soft {
+  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Photos get a little life on hover. */
+.zoom-img img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.zoom-img:hover img {
+  transform: scale(1.06);
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

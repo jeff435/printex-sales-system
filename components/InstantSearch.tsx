@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ImageOff, Loader2, Search } from "lucide-react";
 import type { PublicPart } from "@/lib/inventory";
-import { formatKes } from "@/lib/format";
 
 // Search box that shows matching parts while you type. It is still an ordinary form: without
 // JavaScript (or if suggestions fail) pressing Search opens the full results page.
@@ -95,7 +94,7 @@ export default function InstantSearch({
               autoComplete="off"
               aria-expanded={showList}
               aria-controls={`${id}-list`}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3.5 pr-10 text-base text-ink outline-none transition focus:border-brand"
+              className="w-full rounded-xl border border-transparent bg-white px-4 py-3.5 pr-10 text-base text-ink outline-none transition focus:border-brand"
             />
             {busy && <Loader2 size={18} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted" aria-label="Searching" />}
           </div>
@@ -139,9 +138,6 @@ export default function InstantSearch({
                           <span className="block truncate text-xs text-muted">
                             {p.part_number ? `Part no. ${p.part_number}` : p.category_name}
                           </span>
-                        </span>
-                        <span className="shrink-0 text-sm font-bold">
-                          {p.price_kes !== null ? formatKes(p.price_kes) : <span className="text-brand">Quote</span>}
                         </span>
                       </Link>
                     </li>

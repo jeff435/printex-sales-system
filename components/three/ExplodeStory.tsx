@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import PressCanvas from "@/components/three/PressCanvas";
 
-const HEADER_PX = 61; // height of the sticky site header (see components/Header.tsx)
+const HEADER_PX = 76; // space taken by the floating site header (see components/Header.tsx)
 
 // What each part of a sheetfed offset press does — general press knowledge, not a claim about any
 // particular machine. Each step links to the matching parts in the catalogue.
@@ -45,9 +45,8 @@ export default function ExplodeStory() {
       const el = section.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const header = window.innerWidth >= 640 ? HEADER_PX : 0; // the header is sticky from tablet width up
-      const travel = rect.height - window.innerHeight + header;
-      const p = travel > 0 ? Math.min(1, Math.max(0, -(rect.top - header) / travel)) : 0;
+      const travel = rect.height - window.innerHeight + HEADER_PX;
+      const p = travel > 0 ? Math.min(1, Math.max(0, -(rect.top - HEADER_PX) / travel)) : 0;
       progress.current = p;
       setStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length)));
     };
@@ -67,8 +66,8 @@ export default function ExplodeStory() {
   const current = STEPS[step];
 
   return (
-    <section ref={section} className="relative h-[260vh] bg-ink text-white" aria-labelledby="story-heading">
-      <div className="sticky top-0 h-screen overflow-hidden sm:top-[61px] sm:h-[calc(100vh-61px)]">
+    <section ref={section} className="relative h-[260vh] bg-night text-white" aria-labelledby="story-heading">
+      <div className="sticky top-[76px] h-[calc(100vh-76px)] overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(255,61,0,0.22),transparent_60%)]" />
 
         <div className="mx-auto grid h-full max-w-6xl grid-rows-[1fr_auto] px-4 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-1">

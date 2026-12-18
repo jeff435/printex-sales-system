@@ -1,12 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { CartProvider } from "@/lib/cart";
 import { SITE, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/format";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// The italic serif used for the accent word in headlines.
+const instrument = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
+  display: "swap",
+});
 
 // Pages ask the inventory for data, which can be asleep for up to a minute. Give each
 // render long enough to wait for it (Vercel's default is shorter).
@@ -64,8 +73,8 @@ const businessSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-KE" className={inter.variable}>
-      <body className="flex min-h-screen flex-col">
+    <html lang="en-KE" className={`${inter.variable} ${instrument.variable}`}>
+      <body className="flex min-h-screen flex-col bg-night">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(businessSchema) }} />
         <a
           href="#main"
@@ -73,11 +82,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Header />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <CartProvider>
+          <Header />
+          {/* Pages start right under the floating header, so the first section pulls up behind it. */}
+          <main id="main" className="-mt-[76px] flex-1 bg-cream print:mt-0">
+            {children}
+          </main>
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );

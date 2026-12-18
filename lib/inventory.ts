@@ -116,6 +116,49 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : "";
 };
 
+/** What the inventory sends back after an order is saved. */
+export interface OrderReceiptData {
+  reference: string;
+  created_at: string;
+  customer_name: string;
+  phone: string;
+  email: string | null;
+  company: string | null;
+  delivery: string | null;
+  notes: string | null;
+  items: { name: string; part_number: string | null; quantity: number }[];
+}
+
+/**
+ * Sends an order to the inventory. Never cached. If the inventory is asleep (502/503/504 or no
+ * answer) it waits and tries once more; any other answer — including "please fix your phone
+ * number" — is returned as it is, for the visitor to read.
+ */
+export async function postOrder(payload: unknown): Promise<{ status: number; data: unknown }> {
+  let last: { status: number; data: unknown } = {
+    status: 503,
+    data: { detail: "Our server is waking up. Please press Send again in a moment." },
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(API + "/public/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+        signal: AbortSignal.timeout(25000),
+      });
+      const data: unknown = await res.json().catch(() => null);
+      if (![502, 503, 504].includes(res.status)) return { status: res.status, data };
+      last = { status: 503, data };
+    } catch {
+      // no answer in time: fall through and try once more
+    }
+    if (attempt === 0) await sleep(3000);
+  }
+  return last;
+}
+
 export const getParts = (
   params: { search?: string; category?: string; page?: number; limit?: number },
   opts?: { tries?: number; timeoutMs?: number },

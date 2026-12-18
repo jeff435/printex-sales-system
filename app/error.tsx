@@ -12,7 +12,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-20">
+    <div className="mx-auto max-w-2xl px-4 pb-20 pt-36">
       <h1 className="text-3xl font-extrabold tracking-tight">Our parts list is taking a moment</h1>
       <p className="prose-lines mt-3 text-lg text-muted">
         The stock system is starting up after a rest, which can take up to a minute. Nothing is wrong with your device. Please try

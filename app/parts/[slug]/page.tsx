@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ImageOff } from "lucide-react";
 import { getPart, mediaUrl } from "@/lib/inventory";
-import { AVAILABILITY_SCHEMA, clip, formatKes, jsonLd } from "@/lib/format";
+import { clip, jsonLd } from "@/lib/format";
 import { SITE, SITE_URL } from "@/lib/site";
-import AvailabilityBadge from "@/components/AvailabilityBadge";
+import AddToOrder from "@/components/AddToOrder";
 import EnquiryButtons from "@/components/EnquiryButtons";
 import PartCard from "@/components/PartCard";
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = part.part_number && !part.name.includes(part.part_number) ? `${part.name} (${part.part_number})` : part.name;
   const description =
     clip(part.short_description || part.description) ||
-    `${part.name}${part.part_number ? `, part number ${part.part_number}` : ""} — printing press spare part from ${SITE.name}, Nairobi, Kenya. Request a quote today.`;
+    `${part.name}${part.part_number ? `, part number ${part.part_number}` : ""} — printing press spare part from ${SITE.name}, Nairobi, Kenya. Add it to your order today.`;
   const image = mediaUrl(part.images[0] ?? part.thumbnail_url);
 
   return {
@@ -46,6 +46,7 @@ export default async function PartPage({ params }: Props) {
   const photos = part.images.map((p) => mediaUrl(p)).filter((p): p is string => Boolean(p));
   const main = photos[0] ?? mediaUrl(part.thumbnail_url);
 
+  // No price on the site, so no "offers" block either: this is a product description for search engines.
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -55,18 +56,6 @@ export default async function PartPage({ params }: Props) {
     ...(photos.length ? { image: photos } : {}),
     ...(part.category_name ? { category: part.category_name } : {}),
     url,
-    ...(part.price_kes !== null
-      ? {
-          offers: {
-            "@type": "Offer",
-            url,
-            priceCurrency: "KES",
-            price: (part.price_kes / 100).toFixed(2),
-            availability: AVAILABILITY_SCHEMA[part.availability],
-            seller: { "@type": "Organization", name: SITE.legalName },
-          },
-        }
-      : {}),
   };
 
   const breadcrumbSchema = {
@@ -74,7 +63,7 @@ export default async function PartPage({ params }: Props) {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "All parts", item: `${SITE_URL}/parts` },
+      { "@type": "ListItem", position: 2, name: "Categories", item: `${SITE_URL}/categories` },
       ...(part.category_slug && part.category_name
         ? [{ "@type": "ListItem", position: 3, name: part.category_name, item: `${SITE_URL}/categories/${part.category_slug}` }]
         : []),
@@ -82,97 +71,113 @@ export default async function PartPage({ params }: Props) {
     ],
   };
 
+  const description = part.description || part.short_description;
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
 
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span>{" "}
-        <Link href="/parts" className="hover:text-brand">All parts</Link> <span aria-hidden>/</span>{" "}
-        {part.category_slug && part.category_name && (
-          <>
-            <Link href={`/categories/${part.category_slug}`} className="hover:text-brand">{part.category_name}</Link>{" "}
-            <span aria-hidden>/</span>{" "}
-          </>
-        )}
-        <span>{part.name}</span>
-      </nav>
-
-      <div className="mt-6 grid gap-8 lg:grid-cols-2">
-        <div>
-          <div className="flex aspect-square items-center justify-center rounded-3xl border border-line bg-soft p-6">
-            {main ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={main} alt={`${part.name}${part.part_number ? ` — part number ${part.part_number}` : ""}`} className="h-full w-full object-contain" />
-            ) : (
-              <div className="text-center text-muted">
-                <ImageOff size={48} className="mx-auto" aria-hidden />
-                <p className="mt-2 text-sm">Photo coming soon. Ask us and we will send you one.</p>
-              </div>
+      {/* A dark spotlight stage for the photo; the details sit on light paper beside it. */}
+      <div className="bg-night pb-0 pt-32 text-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <nav aria-label="Breadcrumb" className="text-sm text-white/55">
+            <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span>{" "}
+            <Link href="/categories" className="hover:text-brand">Categories</Link> <span aria-hidden>/</span>{" "}
+            {part.category_slug && part.category_name && (
+              <>
+                <Link href={`/categories/${part.category_slug}`} className="hover:text-brand">{part.category_name}</Link>{" "}
+                <span aria-hidden>/</span>{" "}
+              </>
             )}
-          </div>
-          {photos.length > 1 && (
-            <ul className="mt-3 grid grid-cols-4 gap-3">
-              {photos.slice(1, 5).map((src, i) => (
-                <li key={src} className="flex aspect-square items-center justify-center rounded-xl border border-line bg-soft p-1.5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={`${part.name} — photo ${i + 2}`} loading="lazy" className="h-full w-full object-contain" />
-                </li>
-              ))}
-            </ul>
-          )}
+            <span className="text-white/80">{part.name}</span>
+          </nav>
         </div>
 
-        <div>
-          {part.category_name && <p className="text-sm font-semibold uppercase tracking-wide text-muted">{part.category_name}</p>}
-          <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight">{part.name}</h1>
-          {part.part_number && <p className="mt-2 text-lg text-muted">Part number: <span className="font-semibold text-ink">{part.part_number}</span></p>}
-
-          <div className="mt-5 flex flex-wrap items-center gap-4">
-            <p className="text-3xl font-extrabold">
-              {part.price_kes !== null ? formatKes(part.price_kes) : <span className="text-2xl text-brand">Request a quote</span>}
-            </p>
-            <AvailabilityBadge value={part.availability} />
+        <div className="mx-auto mt-6 grid max-w-6xl gap-0 px-4 lg:grid-cols-2">
+          <div className="relative flex flex-col justify-center pb-10 lg:pb-16">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/30 blur-3xl" />
+            <div className="blueprint pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(circle_at_50%_50%,#000_10%,transparent_70%)]" />
+            <div className="relative mx-auto flex aspect-square w-full max-w-md items-center justify-center rounded-[2rem] bg-white p-8 shadow-2xl shadow-black/50 ring-1 ring-white/20">
+              {main ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={main} alt={`${part.name}${part.part_number ? ` — part number ${part.part_number}` : ""}`} className="h-full w-full object-contain" />
+              ) : (
+                <div className="text-center text-muted">
+                  <ImageOff size={48} className="mx-auto" aria-hidden />
+                  <p className="mt-2 text-sm">Photo coming soon. Ask us and we will send you one.</p>
+                </div>
+              )}
+            </div>
+            {photos.length > 1 && (
+              <ul className="relative mx-auto mt-4 grid w-full max-w-md grid-cols-4 gap-3">
+                {photos.slice(1, 5).map((src, i) => (
+                  <li key={src} className="flex aspect-square items-center justify-center rounded-xl bg-white p-1.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`${part.name} — photo ${i + 2}`} loading="lazy" className="h-full w-full object-contain" />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          {part.price_kes !== null && part.unit && <p className="mt-1 text-sm text-muted">Price per {part.unit}.</p>}
-          {part.availability === "on_request" && (
-            <p className="prose-lines mt-3 text-sm text-muted">
-              This part is not on the shelf right now, but we can usually source it. Ask us for the price and how long it takes.
-            </p>
+
+          <div className="flex flex-col justify-center pb-12 lg:pb-16 lg:pl-10">
+            {part.category_name && <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand">{part.category_name}</p>}
+            <h1 className="mt-2 text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">{part.name}</h1>
+            {part.part_number && (
+              <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm">
+                <span className="text-white/60">Part number</span> <span className="font-bold">{part.part_number}</span>
+              </p>
+            )}
+            {part.short_description && <p className="prose-lines mt-5 text-lg text-white/75">{part.short_description}</p>}
+
+            <div className="mt-8 rounded-3xl bg-cream p-5 text-ink">
+              <AddToOrder
+                variant="full"
+                part={{ slug: part.slug, name: part.name, part_number: part.part_number, thumbnail: mediaUrl(part.thumbnail_url ?? part.images[0]) }}
+              />
+              <div className="mt-4 border-t border-ink/10 pt-4">
+                <p className="mb-2.5 text-sm font-semibold text-muted">Prefer to ask first?</p>
+                <EnquiryButtons partName={part.name} partNumber={part.part_number} pageUrl={url} size="small" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-t-[2.5rem] bg-cream pb-24 pt-14">
+        <div className="mx-auto max-w-6xl px-4">
+          {(description || part.functionality) && (
+            <div className="grid gap-10 lg:grid-cols-2">
+              {description && (
+                <section>
+                  <h2 className="text-2xl font-extrabold tracking-tight">About this part</h2>
+                  <p className="prose-lines mt-3 whitespace-pre-line text-lg text-muted">{description}</p>
+                </section>
+              )}
+              {part.functionality && (
+                <section>
+                  <h2 className="text-2xl font-extrabold tracking-tight">What it does</h2>
+                  <p className="prose-lines mt-3 whitespace-pre-line text-lg text-muted">{part.functionality}</p>
+                </section>
+              )}
+            </div>
           )}
 
-          <div className="mt-6">
-            <EnquiryButtons partName={part.name} partNumber={part.part_number} pageUrl={url} />
-          </div>
-
-          {(part.short_description || part.description) && (
-            <section className="mt-8">
-              <h2 className="text-lg font-bold">About this part</h2>
-              <p className="prose-lines mt-2 whitespace-pre-line text-muted">{part.description || part.short_description}</p>
-            </section>
-          )}
-          {part.functionality && (
-            <section className="mt-6">
-              <h2 className="text-lg font-bold">What it does</h2>
-              <p className="prose-lines mt-2 whitespace-pre-line text-muted">{part.functionality}</p>
+          {part.related.length > 0 && (
+            <section className={description || part.functionality ? "mt-16" : ""} aria-labelledby="related-heading">
+              <h2 id="related-heading" className="text-3xl font-extrabold tracking-tight">
+                More {part.category_name ? part.category_name.toLowerCase() : "related"} <span className="serif text-[1.1em] font-normal text-brand">parts</span>
+              </h2>
+              <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+                {part.related.map((p, i) => (
+                  <PartCard key={p.slug} part={p} index={i} />
+                ))}
+              </ul>
             </section>
           )}
         </div>
       </div>
-
-      {part.related.length > 0 && (
-        <section className="mt-14" aria-labelledby="related-heading">
-          <h2 id="related-heading" className="text-2xl font-bold tracking-tight">
-            Other {part.category_name ? part.category_name.toLowerCase() : "related"} parts
-          </h2>
-          <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-            {part.related.map((p) => (
-              <PartCard key={p.slug} part={p} />
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+    </>
   );
 }

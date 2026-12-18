@@ -25,7 +25,7 @@ export default function EnquiryButtons({
   if (!hasContactChannel) {
     return (
       <Link href="/contact" className={`inline-flex items-center justify-center rounded-xl bg-brand font-semibold text-white transition hover:bg-brand-dark ${pad}`}>
-        Contact us for a quote
+        Contact us
       </Link>
     );
   }
@@ -39,7 +39,7 @@ export default function EnquiryButtons({
           rel="noopener noreferrer"
           className={`inline-flex items-center gap-2 rounded-xl bg-brand font-semibold text-white transition hover:bg-brand-dark ${pad}`}
         >
-          <MessageCircle size={18} aria-hidden /> Request a quote on WhatsApp
+          <MessageCircle size={18} aria-hidden /> Ask on WhatsApp
         </a>
       )}
       {SITE.phone && (

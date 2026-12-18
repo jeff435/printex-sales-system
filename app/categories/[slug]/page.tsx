@@ -29,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: page > 1 ? `${category.name} spare parts — page ${page}` : `${category.name} spare parts`,
     description:
       clip(category.description) ||
-      `Browse ${category.name} printing press spare parts from ${SITE.name} in Nairobi, Kenya. See part numbers and availability, and request a quote.`,
+      `Browse ${category.name} printing press spare parts from ${SITE.name} in Nairobi, Kenya. See photos, part numbers and descriptions, and add what you need to your order.`,
     alternates: { canonical: page > 1 ? `/categories/${category.slug}?page=${page}` : `/categories/${category.slug}` },
   };
 }
@@ -42,53 +42,71 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const result = await getParts({ category: category.slug, page, limit: 24 });
   const items = result?.items ?? [];
+  const initial = (category.code || category.name.charAt(0)).toUpperCase();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span>{" "}
-        <Link href="/parts" className="hover:text-brand">All parts</Link> <span aria-hidden>/</span> <span>{category.name}</span>
-      </nav>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{category.name}</h1>
-      {category.description && <p className="prose-lines mt-2 text-muted">{category.description}</p>}
-
-      {category.children.length > 0 && (
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {category.children.map((c) => (
-            <li key={c.id}>
-              <Link href={`/categories/${c.slug}`} className="inline-block rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold transition hover:border-brand hover:text-brand">
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {result && <p className="mt-6 text-sm text-muted">{result.total.toLocaleString("en-KE")} {result.total === 1 ? "part" : "parts"}</p>}
-
-      {items.length > 0 ? (
-        <ul className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((p) => (
-            <PartCard key={p.slug} part={p} />
-          ))}
-        </ul>
-      ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-8">
-          <p className="font-semibold">No parts listed in this category yet.</p>
-          <p className="prose-lines mt-1 text-muted">
-            Try <Link href="/parts" className="font-semibold text-brand hover:underline">all parts</Link>, or tell us what you need and we will check.
-          </p>
-          <div className="mt-4">
-            <EnquiryButtons partName={category.name} size="small" />
-          </div>
+    <>
+      {/* Each category gets a banner dominated by its own giant letter. */}
+      <section className="relative overflow-hidden bg-night pb-14 pt-36 text-white">
+        <div className="blueprint pointer-events-none absolute inset-0 opacity-50" />
+        <div className="drift pointer-events-none absolute -right-10 -top-10 h-80 w-80 rounded-full bg-brand/30 blur-3xl" />
+        <span className="pointer-events-none absolute -bottom-16 right-2 select-none text-[18rem] font-black leading-none text-white/[0.06] sm:text-[24rem]" aria-hidden>
+          {initial}
+        </span>
+        <div className="relative mx-auto max-w-6xl px-4">
+          <nav aria-label="Breadcrumb" className="text-sm text-white/55">
+            <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span>{" "}
+            <Link href="/categories" className="hover:text-brand">Categories</Link> <span aria-hidden>/</span>{" "}
+            <span className="text-white/80">{category.name}</span>
+          </nav>
+          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-7xl">{category.name}</h1>
+          {category.description && <p className="prose-lines mt-4 text-lg text-white/70">{category.description}</p>}
+          {result && (
+            <p className="mt-5 inline-flex rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-bold" aria-live="polite">
+              {result.total.toLocaleString("en-KE")} {result.total === 1 ? "part" : "parts"}
+            </p>
+          )}
+          {category.children.length > 0 && (
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {category.children.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/categories/${c.slug}`} className="inline-block rounded-full border border-white/20 px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      )}
+      </section>
 
-      <Pagination
-        page={result?.page ?? 1}
-        pages={result?.pages ?? 1}
-        hrefFor={(p) => (p > 1 ? `/categories/${category.slug}?page=${p}` : `/categories/${category.slug}`)}
-      />
-    </div>
+      <div className="bg-cream pb-24 pt-10">
+        <div className="mx-auto max-w-6xl px-4">
+          {items.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {items.map((p, i) => (
+                <PartCard key={p.slug} part={p} index={i} />
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-ink/20 p-8">
+              <p className="font-bold">No parts listed in this category yet.</p>
+              <p className="prose-lines mt-1 text-muted">
+                Try <Link href="/parts" className="font-semibold text-brand hover:underline">searching every part</Link>, or tell us what you need and we will check.
+              </p>
+              <div className="mt-4">
+                <EnquiryButtons partName={category.name} size="small" />
+              </div>
+            </div>
+          )}
+
+          <Pagination
+            page={result?.page ?? 1}
+            pages={result?.pages ?? 1}
+            hrefFor={(p) => (p > 1 ? `/categories/${category.slug}?page=${p}` : `/categories/${category.slug}`)}
+          />
+        </div>
+      </div>
+    </>
   );
 }
