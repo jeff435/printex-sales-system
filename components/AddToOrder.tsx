@@ -9,7 +9,15 @@ type Part = Omit<CartItem, "quantity">;
 
 // "Add to order" for one part. On a card it is a single button; on the part page it also has a
 // quantity box. The button says what happened ("Added") and what the next step is.
-export default function AddToOrder({ part, variant = "card" }: { part: Part; variant?: "card" | "full" }) {
+export default function AddToOrder({
+  part,
+  variant = "card",
+  tone = "light",
+}: {
+  part: Part;
+  variant?: "card" | "full";
+  tone?: "light" | "glass";
+}) {
   const { add, has, ready } = useCart();
   const [qty, setQty] = useState(1);
   const [flash, setFlash] = useState<"added" | "full" | null>(null);
@@ -36,8 +44,12 @@ export default function AddToOrder({ part, variant = "card" }: { part: Part; var
         onClick={press}
         className={`relative z-10 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold transition ${
           flash === "added" || inList
-            ? "border border-brand bg-brand/10 text-brand"
-            : "bg-ink text-white hover:bg-brand"
+            ? tone === "glass"
+              ? "border border-brand bg-brand/25 text-white"
+              : "border border-brand bg-brand/10 text-brand"
+            : tone === "glass"
+              ? "border border-white/15 bg-white/10 text-white hover:border-brand hover:bg-brand"
+              : "bg-ink text-white hover:bg-brand"
         }`}
       >
         {flash === "added" || inList ? <Check size={16} aria-hidden /> : <Plus size={16} aria-hidden />}

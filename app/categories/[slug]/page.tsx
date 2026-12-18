@@ -80,7 +80,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </div>
       </section>
 
-      <div className="bg-cream pb-24 pt-10">
+      <div className="bg-night pb-24 pt-10 text-white">
         <div className="mx-auto max-w-6xl px-4">
           {items.length > 0 ? (
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -89,9 +89,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               ))}
             </ul>
           ) : (
-            <div className="rounded-2xl border border-dashed border-ink/20 p-8">
+            <div className="rounded-2xl border border-dashed border-white/25 p-8">
               <p className="font-bold">No parts listed in this category yet.</p>
-              <p className="prose-lines mt-1 text-muted">
+              <p className="prose-lines mt-1 text-white/65">
                 Try <Link href="/parts" className="font-semibold text-brand hover:underline">searching every part</Link>, or tell us what you need and we will check.
               </p>
               <div className="mt-4">

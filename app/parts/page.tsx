@@ -88,11 +88,11 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
       </div>
 
       {/* Filters on the left from desktop width, results on the right. */}
-      <div className="rounded-t-[2.5rem] bg-cream pb-24 pt-10 text-ink">
+      <div className="border-t border-white/10 pb-24 pt-10">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-[17rem_1fr]">
           {categories.length > 0 && (
             <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Filter by category">
-              <details className="group rounded-2xl bg-night p-3 text-white" open>
+              <details className="group rounded-2xl border border-white/10 bg-white/[0.06] p-3 text-white backdrop-blur-md" open>
                 <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/55 lg:pointer-events-none">
                   Category
                   <span className="text-white/40 transition group-open:rotate-180 lg:hidden" aria-hidden>▾</span>
@@ -125,9 +125,9 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
               </ul>
             ) : (
               // An empty list teaches what to do next.
-              <div className="rounded-2xl border border-dashed border-ink/20 p-8">
+              <div className="rounded-2xl border border-dashed border-white/25 p-8">
                 <p className="font-bold">{q ? `We could not find “${q}”.` : "No parts to show here yet."}</p>
-                <p className="prose-lines mt-1 text-muted">
+                <p className="prose-lines mt-1 text-white/65">
                   Try a shorter word or just the part number, or{" "}
                   <Link href="/parts" className="font-semibold text-brand hover:underline">clear the search</Link>. If the part is not
                   listed, we can often still supply it — ask us.

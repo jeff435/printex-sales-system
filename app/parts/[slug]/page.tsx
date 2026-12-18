@@ -171,7 +171,7 @@ export default async function PartPage({ params }: Props) {
               </h2>
               <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
                 {part.related.map((p, i) => (
-                  <PartCard key={p.slug} part={p} index={i} />
+                  <PartCard key={p.slug} part={p} index={i} tone="light" />
                 ))}
               </ul>
             </section>
