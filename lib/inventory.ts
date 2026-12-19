@@ -127,6 +127,9 @@ export interface OrderReceiptData {
   delivery: string | null;
   notes: string | null;
   items: { name: string; part_number: string | null; quantity: number }[];
+  /** Added by this browser when the order is saved (so "Reorder" can refill the basket). */
+  delivery_method?: "pickup" | "bike";
+  lines?: { slug: string; name: string; part_number: string | null; thumbnail: string | null; quantity: number }[];
 }
 
 /**
@@ -191,6 +194,28 @@ export async function trackOrder(reference: string, phone: string): Promise<Orde
     if (attempt === 0) await sleep(3000);
   }
   throw new Error("The order service could not be reached");
+}
+
+/** What visitors do (never who they are): reported to the inventory for the Sales website analytics. Never throws, never waits long. */
+export interface SiteEvent {
+  kind: "view" | "part" | "search" | "scan" | "add";
+  path?: string;
+  term?: string;
+  slug?: string;
+  results?: number;
+}
+export async function recordEvent(event: SiteEvent): Promise<void> {
+  try {
+    await fetch(API + "/public/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(event),
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch {
+    // analytics must never affect the website
+  }
 }
 
 /** An offer shown on the home page: a few parts, a headline and an optional badge such as "20% off". */

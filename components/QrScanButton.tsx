@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, ImageUp, QrCode, X } from "lucide-react";
+import { sendEvent } from "@/components/Beacon";
 
 // The browser's built-in code reader. It is not in TypeScript's built-in types, so describe the part we use.
 interface Detector {
@@ -29,7 +30,7 @@ export function destinationFor(raw: string): string {
 }
 
 // "Scan QR": point the camera at a code on a part or its box and the part opens straight away.
-export default function QrScanButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
+export default function QrScanButton({ tone = "dark" }: { tone?: "dark" | "light" | "app" }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -50,6 +51,7 @@ export default function QrScanButton({ tone = "dark" }: { tone?: "dark" | "light
       done.current = true;
       stop();
       setOpen(false);
+      sendEvent({ kind: "scan" });
       router.push(destinationFor(raw));
     },
     [router, stop],
@@ -128,12 +130,16 @@ export default function QrScanButton({ tone = "dark" }: { tone?: "dark" | "light
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Scan a QR code to find a part"
-        className={`inline-flex items-center gap-2 rounded-xl px-4 py-3.5 text-base font-semibold transition ${
-          tone === "dark" ? "bg-white/10 text-white hover:bg-white/20" : "bg-ink/5 text-ink hover:bg-ink/10"
-        }`}
+        className={
+          tone === "app"
+            ? "inline-flex h-11 w-11 items-center justify-center rounded-full text-ink/70 transition hover:bg-black/5 hover:text-brand"
+            : `inline-flex items-center gap-2 rounded-xl px-4 py-3.5 text-base font-semibold transition ${
+                tone === "dark" ? "bg-white/10 text-white hover:bg-white/20" : "bg-ink/5 text-ink hover:bg-ink/10"
+              }`
+        }
       >
-        <QrCode size={18} aria-hidden />
-        <span className="hidden sm:inline">Scan</span>
+        <QrCode size={tone === "app" ? 24 : 18} aria-hidden />
+        {tone !== "app" && <span className="hidden sm:inline">Scan</span>}
       </button>
 
       {open && (

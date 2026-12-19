@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Check, ImageOff, Loader2, Minus, Plus, Send, Trash2 } from "lucide-react";
 import { MAX_QTY, useCart } from "@/lib/cart";
 import type { OrderReceiptData } from "@/lib/inventory";
+import { savedMode } from "@/components/ModeToggle";
 
 const CUSTOMER_KEY = "printex-customer-v1";
 export const receiptKey = (ref: string) => `printex-order-${ref}`;
@@ -84,8 +85,9 @@ export default function OrderClient() {
   const [failure, setFailure] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
 
-  // Remember who this visitor is, so a repeat order is two taps.
+  // Remember who this visitor is, so a repeat order is two taps. The delivery choice made on the home page carries over.
   useEffect(() => {
+    setForm((f) => ({ ...f, delivery_method: savedMode() }));
     try {
       const saved = JSON.parse(window.localStorage.getItem(CUSTOMER_KEY) ?? "null") as Partial<Form> | null;
       if (saved && typeof saved === "object") {
@@ -129,7 +131,11 @@ export default function OrderClient() {
       });
       const data: unknown = await res.json().catch(() => null);
       if (res.ok && data && typeof data === "object" && typeof (data as { reference?: unknown }).reference === "string") {
-        const receipt = data as OrderReceiptData;
+        const receipt: OrderReceiptData = {
+          ...(data as OrderReceiptData),
+          delivery_method: form.delivery_method,
+          lines: items.map((i) => ({ slug: i.slug, name: i.name, part_number: i.part_number, thumbnail: i.thumbnail, quantity: i.quantity })),
+        };
         try {
           window.localStorage.setItem(receiptKey(receipt.reference), JSON.stringify(receipt));
           window.localStorage.setItem(

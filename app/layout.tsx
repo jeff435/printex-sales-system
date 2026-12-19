@@ -4,6 +4,8 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Assistant from "@/components/Assistant";
+import BottomNav from "@/components/BottomNav";
+import Beacon from "@/components/Beacon";
 import { CartProvider } from "@/lib/cart";
 import { SITE, SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/format";
@@ -76,7 +78,7 @@ const businessSchema = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-KE" className={`${inter.variable} ${instrument.variable}`}>
-      <body className="flex min-h-svh flex-col bg-night">
+      <body className="pb-tabbar flex min-h-svh flex-col bg-night">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(businessSchema) }} />
         <a
           href="#main"
@@ -86,12 +88,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <CartProvider>
           <Header />
-          {/* Pages start right under the floating header, so the first section pulls up behind it. */}
-          <main id="main" className="-mt-[76px] flex-1 bg-cream print:mt-0">
+          <main id="main" className="flex-1 bg-cream">
             {children}
           </main>
           <Footer />
           <Assistant />
+          <BottomNav />
+          <Beacon />
         </CartProvider>
       </body>
     </html>

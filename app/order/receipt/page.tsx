@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function ReceiptPage() {
   return (
-    <div className="bg-cream pb-24 pt-36 print:bg-white print:pb-0 print:pt-0">
+    <div className="bg-cream pb-16 pt-6 text-ink print:bg-white print:pb-0 print:pt-0">
       <div className="mx-auto max-w-3xl px-4">
-        <Suspense fallback={<p className="text-muted">Loading your receipt…</p>}>
+        <Suspense fallback={<p className="text-muted">Loading your order…</p>}>
           <ReceiptClient />
         </Suspense>
       </div>

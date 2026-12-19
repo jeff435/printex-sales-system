@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { CheckCircle2, Mail, MessageCircle, Phone, Printer } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, Mail, MessageCircle, Phone, Printer, RotateCcw } from "lucide-react";
 import { SITE, phoneHref } from "@/lib/site";
-import type { OrderReceiptData } from "@/lib/inventory";
+import type { OrderReceiptData, OrderTrack } from "@/lib/inventory";
 import { receiptKey } from "@/components/OrderClient";
+import OrderProgress, { orderMessage, orderStage, orderStageName } from "@/components/OrderProgress";
+import { fetchTrack } from "@/components/TrackClient";
+import { useCart } from "@/lib/cart";
 
 function load(ref: string): OrderReceiptData | null {
   try {
@@ -19,138 +22,159 @@ function load(ref: string): OrderReceiptData | null {
   }
 }
 
-// The order receipt: shown right after sending, printable or savable as a PDF (use Print, then
-// "Save as PDF"). It is kept in this browser; the same order is also saved at Printex.
+// One order, laid out like a phone order screen: reference, a status badge, live progress, the parts,
+// the delivery details, then Reorder / Go to shop. Printable (use Print, then "Save as PDF").
 export default function ReceiptClient() {
+  const router = useRouter();
+  const { add } = useCart();
   const ref = (useSearchParams().get("ref") ?? "").slice(0, 40);
   const [receipt, setReceipt] = useState<OrderReceiptData | null | "loading">("loading");
+  const [live, setLive] = useState<OrderTrack | null>(null);
+  const [reordered, setReordered] = useState("");
 
   useEffect(() => {
     setReceipt(ref ? load(ref) : null);
   }, [ref]);
 
-  if (receipt === "loading") return <p className="text-muted">Loading your receipt…</p>;
+  const refresh = useCallback(async (r: OrderReceiptData) => {
+    const result = await fetchTrack(r.reference, r.phone);
+    if (result.order) setLive(result.order);
+  }, []);
+
+  // The status comes from Printex and refreshes while the order is still moving.
+  useEffect(() => {
+    if (!receipt || receipt === "loading") return;
+    void refresh(receipt);
+    const id = window.setInterval(() => void refresh(receipt), 30_000);
+    return () => window.clearInterval(id);
+  }, [receipt, refresh]);
+
+  if (receipt === "loading") return <p className="text-muted">Loading your order…</p>;
 
   if (!receipt) {
     return (
-      <div className="rounded-3xl border border-dashed border-ink/25 bg-white p-8">
-        <h2 className="text-2xl font-extrabold">We cannot show that receipt on this device</h2>
+      <div className="rounded-3xl bg-soft p-8">
+        <h2 className="text-2xl font-extrabold">We cannot show that order on this device</h2>
         <p className="prose-lines mt-2 text-muted">
-          Receipts are kept in the browser that placed the order. {ref ? <>Your order <strong>{ref}</strong> is saved with us — </> : null}
-          call or message us with your name and phone number and we will find it.
+          Orders are kept in the browser that placed them. {ref ? <>Your order <strong>{ref}</strong> is saved with us — </> : null}
+          enter its reference and your phone number on the Track page, or call us.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/contact" className="rounded-xl bg-brand px-6 py-3 font-bold text-white transition hover:bg-brand-dark">Contact us</Link>
-          <Link href="/categories" className="rounded-xl border border-ink/15 px-6 py-3 font-bold transition hover:border-brand hover:text-brand">Back to the parts</Link>
+          <Link href={ref ? `/track?ref=${encodeURIComponent(ref)}` : "/track"} className="rounded-full bg-brand px-7 py-3.5 font-bold text-white transition hover:bg-brand-dark">Track an order</Link>
+          <Link href="/contact" className="rounded-full bg-white px-7 py-3.5 font-bold ring-1 ring-line transition hover:text-brand">Contact us</Link>
         </div>
       </div>
     );
   }
 
-  const when = new Date(receipt.created_at).toLocaleString("en-KE", { dateStyle: "long", timeStyle: "short" });
+  const bike = (live?.delivery_method ?? receipt.delivery_method) === "bike";
+  const state = { status: live?.status ?? "new", delivery_method: bike ? ("bike" as const) : ("pickup" as const) };
+  const stage = orderStage(state.status);
+  const badge = stage === 4 ? "bg-emerald-100 text-emerald-800" : stage === -1 ? "bg-red-100 text-red-700" : "bg-brand/15 text-brand-dark";
+  const when = new Date(receipt.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" });
   const totalQty = receipt.items.reduce((n, i) => n + i.quantity, 0);
   const lines = receipt.items.map((i) => `• ${i.quantity} × ${i.name}${i.part_number ? ` (${i.part_number})` : ""}`).join("\n");
-  const message = `Hello Printex, I have just placed order ${receipt.reference}.\n${lines}\nName: ${receipt.customer_name}, phone: ${receipt.phone}.`;
+  const message = `Hello Printex, about my order ${receipt.reference}.\n${lines}\nName: ${receipt.customer_name}, phone: ${receipt.phone}.`;
+
+  const reorder = () => {
+    const src = receipt.lines;
+    if (!src || src.length === 0) {
+      setReordered("We could not refill your basket from this order. Search for the parts again, or contact us.");
+      return;
+    }
+    let full = false;
+    for (const l of src) if (add({ slug: l.slug, name: l.name, part_number: l.part_number, thumbnail: l.thumbnail }, l.quantity) === "full") full = true;
+    if (full) setReordered("Your basket is full, so some parts were not added.");
+    router.push("/order");
+  };
 
   return (
-    <div>
-      <div className="print:hidden">
-        <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-emerald-700">
-          <CheckCircle2 size={18} aria-hidden /> Order received
-        </p>
-        <h1 className="mt-3 text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl">
-          Thank you, <span className="serif text-[1.1em] font-normal text-brand">{receipt.customer_name.split(" ")[0]}.</span>
-        </h1>
-        <p className="prose-lines mt-4 text-lg text-muted">
-          Your order reference is <strong className="text-ink">{receipt.reference}</strong>.
-          {receipt.email ? " We have also emailed you a copy." : ""} We will confirm availability and send you a priced invoice.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-3 font-bold text-white transition hover:bg-brand">
+    <div className="mx-auto max-w-xl">
+      {/* Top row */}
+      <div className="flex items-center justify-between print:hidden">
+        <Link href="/account" aria-label="Back to my orders" className="flex h-12 w-12 items-center justify-center rounded-full bg-soft transition hover:bg-line">
+          <ChevronLeft size={24} aria-hidden />
+        </Link>
+        <Link href="/contact" className="rounded-full bg-soft px-6 py-3 text-base font-bold transition hover:bg-line">Help</Link>
+      </div>
+
+      {/* Print letterhead (hidden on screen) */}
+      <div className="mb-6 hidden print:block">
+        <p className="text-2xl font-extrabold">{SITE.legalName}</p>
+        <p className="text-sm">{SITE.address.street}, {SITE.address.city}, {SITE.address.country}</p>
+        {SITE.phone && <p className="text-sm">{SITE.phone}</p>}
+      </div>
+
+      <h1 className="mt-6 text-3xl font-extrabold tracking-tight print:mt-0">{SITE.name}</h1>
+      <p className="mt-1 text-lg text-muted">Order #{receipt.reference}</p>
+      <p className="mt-2 flex flex-wrap items-center gap-2.5">
+        <span className={`rounded-lg px-3 py-1.5 text-base font-bold ${badge}`}>{orderStageName(state)}</span>
+        <span className="text-base">{when}</span>
+      </p>
+
+      {/* Where it is now */}
+      <section aria-live="polite" className="mt-6 rounded-3xl bg-soft p-5">
+        <OrderProgress order={state} />
+        <p className="mt-4 text-base font-medium">{live ? orderMessage(live) : "Checking where your order is…"}</p>
+        {live && stage === 3 && bike && live.rider_phone && (
+          <a href={phoneHref(live.rider_phone)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 font-bold text-white transition hover:bg-brand-dark print:hidden">
+            <Phone size={18} aria-hidden /> Call {live.rider_name ?? "the rider"}
+          </a>
+        )}
+      </section>
+
+      {/* The parts */}
+      <h2 className="mt-8 text-2xl font-extrabold tracking-tight">Your order</h2>
+      <p className="text-muted">{receipt.items.length} {receipt.items.length === 1 ? "part" : "parts"} · {totalQty} in total</p>
+      <ul className="mt-4 divide-y divide-line">
+        {receipt.items.map((i, n) => (
+          <li key={`${i.name}-${n}`} className="flex gap-4 py-3">
+            <span className="w-8 shrink-0 text-lg font-semibold">{i.quantity}x</span>
+            <span className="min-w-0">
+              <span className="block break-words text-lg font-semibold leading-snug">{i.name}</span>
+              {i.part_number && <span className="block text-muted">Part no. {i.part_number}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Delivery details */}
+      <h2 className="mt-8 text-2xl font-extrabold tracking-tight">{bike ? "Delivery details" : "Collection details"}</h2>
+      <dl className="mt-3 space-y-3 text-base">
+        <div><dt className="text-muted">How</dt><dd className="font-semibold">{bike ? "Sent by bike" : "You collect it from us"}</dd></div>
+        {bike && receipt.delivery && <div><dt className="text-muted">Address</dt><dd className="font-semibold">{receipt.delivery}</dd></div>}
+        {live?.rider_name && <div><dt className="text-muted">Rider</dt><dd className="font-semibold">{live.rider_name}{live.rider_phone ? ` · ${live.rider_phone}` : ""}</dd></div>}
+        <div><dt className="text-muted">Name</dt><dd className="font-semibold">{receipt.customer_name}</dd></div>
+        <div><dt className="text-muted">Phone</dt><dd className="font-semibold">{receipt.phone}</dd></div>
+        {receipt.email && <div><dt className="text-muted">Email</dt><dd className="break-all font-semibold">{receipt.email}</dd></div>}
+        {receipt.company && <div><dt className="text-muted">Company</dt><dd className="font-semibold">{receipt.company}</dd></div>}
+        {receipt.notes && <div><dt className="text-muted">Your notes</dt><dd className="font-semibold">{receipt.notes}</dd></div>}
+      </dl>
+      <p className="mt-6 text-sm text-muted">This is an order request, not a tax invoice. We confirm availability and send a priced invoice. Quote <strong>{receipt.reference}</strong> when you contact us.</p>
+
+      {/* Actions: the main one is always first and full width */}
+      <div className="mt-8 space-y-3 print:hidden">
+        {reordered && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-700">{reordered}</p>}
+        <button type="button" onClick={reorder} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-5 text-lg font-bold text-white transition hover:bg-brand-dark">
+          <RotateCcw size={20} aria-hidden /> Reorder
+        </button>
+        <Link href="/" className="flex w-full items-center justify-center rounded-full bg-soft px-6 py-5 text-lg font-bold transition hover:bg-line">Go to shop</Link>
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 pt-2 text-base font-bold">
+          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 text-brand hover:underline">
             <Printer size={18} aria-hidden /> Print or save as PDF
           </button>
-          <Link href={`/track?ref=${encodeURIComponent(receipt.reference)}`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-bold text-white transition hover:bg-brand-dark">
-            Track this order
-          </Link>
           {SITE.whatsapp && (
-            <a href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-bold text-white transition hover:bg-brand-dark">
-              <MessageCircle size={18} aria-hidden /> Also send on WhatsApp (optional)
+            <a href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-brand hover:underline">
+              <MessageCircle size={18} aria-hidden /> Message us (optional)
             </a>
           )}
           {SITE.email && (
-            <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Order ${receipt.reference}`)}&body=${encodeURIComponent(message)}`} className="inline-flex items-center gap-2 rounded-xl border border-ink/15 px-5 py-3 font-bold transition hover:border-brand hover:text-brand">
+            <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Order ${receipt.reference}`)}&body=${encodeURIComponent(message)}`} className="inline-flex items-center gap-2 text-brand hover:underline">
               <Mail size={18} aria-hidden /> Email us
             </a>
           )}
         </div>
       </div>
-
-      {/* The receipt itself: looks like paper, prints cleanly. */}
-      <article className="mt-10 overflow-hidden rounded-3xl border border-line bg-white shadow-xl shadow-black/5 print:mt-0 print:rounded-none print:border-0 print:shadow-none" aria-label={`Order receipt ${receipt.reference}`}>
-        <div className="h-2 bg-gradient-to-r from-amber via-brand to-pink-600 print:hidden" />
-        <div className="p-6 sm:p-10">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="text-2xl font-extrabold tracking-tight">{SITE.legalName}</p>
-              <p className="mt-1 text-sm text-muted">{SITE.address.street}, {SITE.address.city}, {SITE.address.country}</p>
-              {SITE.phone && <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted"><Phone size={13} aria-hidden /> <a href={phoneHref(SITE.phone)}>{SITE.phone}</a></p>}
-              {SITE.email && <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted"><Mail size={13} aria-hidden /> {SITE.email}</p>}
-            </div>
-            <div className="text-right">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Order receipt</p>
-              <p className="mt-1 text-2xl font-extrabold tracking-tight">{receipt.reference}</p>
-              <p className="mt-1 text-sm text-muted">{when}</p>
-            </div>
-          </div>
-
-          <dl className="mt-8 grid gap-x-8 gap-y-3 border-y border-line py-5 text-sm sm:grid-cols-2">
-            <div><dt className="font-bold text-muted">Customer</dt><dd className="font-semibold">{receipt.customer_name}</dd></div>
-            <div><dt className="font-bold text-muted">Phone</dt><dd className="font-semibold">{receipt.phone}</dd></div>
-            {receipt.email && <div><dt className="font-bold text-muted">Email</dt><dd className="break-all font-semibold">{receipt.email}</dd></div>}
-            {receipt.company && <div><dt className="font-bold text-muted">Company</dt><dd className="font-semibold">{receipt.company}</dd></div>}
-            {receipt.delivery && <div className="sm:col-span-2"><dt className="font-bold text-muted">Delivery</dt><dd className="font-semibold">{receipt.delivery}</dd></div>}
-          </dl>
-
-          <table className="mt-6 w-full text-left text-sm">
-            <thead>
-              <tr className="border-b-2 border-ink text-xs uppercase tracking-wider">
-                <th className="py-2 pr-3 font-bold">#</th>
-                <th className="py-2 pr-3 font-bold">Part</th>
-                <th className="py-2 pr-3 font-bold">Part no.</th>
-                <th className="py-2 text-right font-bold">Qty</th>
-              </tr>
-            </thead>
-            <tbody>
-              {receipt.items.map((i, n) => (
-                <tr key={`${i.name}-${n}`} className="border-b border-line align-top">
-                  <td className="py-2.5 pr-3 text-muted">{n + 1}</td>
-                  <td className="py-2.5 pr-3 font-semibold">{i.name}</td>
-                  <td className="py-2.5 pr-3 text-muted">{i.part_number ?? "—"}</td>
-                  <td className="py-2.5 text-right font-bold">{i.quantity}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={3} className="pt-3 text-right text-sm font-bold">Total items</td>
-                <td className="pt-3 text-right text-base font-extrabold">{totalQty}</td>
-              </tr>
-            </tfoot>
-          </table>
-
-          {receipt.notes && (
-            <p className="mt-6 rounded-xl bg-soft p-4 text-sm"><span className="font-bold">Your notes: </span>{receipt.notes}</p>
-          )}
-          <p className="mt-8 border-t border-line pt-4 text-xs text-muted">
-            This is an order request, not a tax invoice. Printex Engineers will confirm availability and send a priced proforma
-            invoice for payment. Quote reference <strong>{receipt.reference}</strong> when you contact us.
-          </p>
-        </div>
-      </article>
-
-      <p className="mt-8 print:hidden">
-        <Link href="/categories" className="font-bold text-brand hover:underline">← Keep browsing parts</Link>
-      </p>
     </div>
   );
 }

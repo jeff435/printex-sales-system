@@ -13,6 +13,18 @@ export function orderStage(status: OrderTrack["status"]): number {
   }
 }
 
+/** A short status word for a badge: Received, Created, Packaging, On its way, Delivered… */
+export function orderStageName(o: Pick<OrderTrack, "status" | "delivery_method">): string {
+  const bike = o.delivery_method === "bike";
+  switch (orderStage(o.status)) {
+    case 0: return "Received";
+    case 1: return "Created";
+    case 2: return "Packaging";
+    case 3: return bike ? "On its way" : "Ready to collect";
+    case 4: return bike ? "Delivered" : "Collected";
+    default: return "Cancelled";
+  }
+}
 /** What to tell the customer, in plain words, for the step they are at. */
 export function orderMessage(o: Pick<OrderTrack, "status" | "delivery_method" | "claimed_by" | "rider_name" | "rider_phone">): string {
   const bike = o.delivery_method === "bike";

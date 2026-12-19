@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { MAX_QTY, useCart, type CartItem } from "@/lib/cart";
+import { sendEvent } from "@/components/Beacon";
 
 type Part = Omit<CartItem, "quantity">;
 
@@ -30,6 +31,7 @@ export default function AddToOrder({
   const press = () => {
     const result = add(part, variant === "full" ? qty : 1);
     setFlash(result);
+    if (result === "added") sendEvent({ kind: "add", slug: part.slug });
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setFlash(null), 2200);
   };

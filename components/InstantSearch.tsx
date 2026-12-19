@@ -15,7 +15,7 @@ export default function InstantSearch({
 }: {
   defaultValue?: string;
   category?: string;
-  tone?: "light" | "dark";
+  tone?: "light" | "dark" | "app";
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
@@ -71,9 +71,38 @@ export default function InstantSearch({
 
   const showList = open && value.trim().length >= 2;
   const dark = tone === "dark";
+  const app = tone === "app";
 
   return (
     <div ref={wrap} className="relative w-full">
+      {app ? (
+        // The phone-app search bar: a rounded grey field with the QR scanner inside it.
+        <form action="/parts" method="get" role="search" className="flex items-center gap-1 rounded-full bg-soft py-1 pl-4 pr-1.5 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand">
+          <label htmlFor={id} className="sr-only">Search by part name or part number</label>
+          <button type="submit" aria-label="Search" className="shrink-0 text-ink/50 transition hover:text-brand">
+            {busy ? <Loader2 size={20} className="animate-spin" aria-hidden /> : <Search size={20} aria-hidden />}
+          </button>
+          <input
+            id={id}
+            type="search"
+            name="q"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            maxLength={100}
+            placeholder="Search part name or number"
+            autoComplete="off"
+            aria-expanded={showList}
+            aria-controls={`${id}-list`}
+            className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-ink outline-none placeholder:text-ink/45 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {category && <input type="hidden" name="category" value={category} />}
+          <QrScanButton tone="app" />
+        </form>
+      ) : (
       <form action="/parts" method="get" role="search">
         <label htmlFor={id} className={`mb-1.5 block text-sm font-semibold ${dark ? "text-white" : ""}`}>
           Search by part name or part number
@@ -109,6 +138,7 @@ export default function InstantSearch({
           <QrScanButton tone={dark ? "dark" : "light"} />
         </div>
       </form>
+      )}
 
       {showList && (
         <div

@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #ff4d1a;
-  --color-brand-dark: #d93a0d;
+  --color-brand: #f58220;
+  --color-brand-dark: #d96d10;
   --color-amber: #ffb020;
   --color-ink: #0f1013;
   --color-night: #0a0a0c;
   --color-panel: #131318;
-  --color-cream: #f5f2ec;
+  --color-cream: #ffffff;
   --color-muted: #666b73;
-  --color-line: #e2ded5;
-  --color-soft: #efebe3;
+  --color-line: #e8e8e8;
+  --color-soft: #f4f4f4;
+  --color-peach: #fde9c8;
+  --color-peach-ink: #8a4b0a;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
 }
@@ -235,6 +237,29 @@ a[class*="rounded-full"] {
 }
 .zoom-img:hover img {
   transform: scale(1.06);
+}
+
+/* The scalloped lower edge of the top banner (like a ticket): half circles hanging from it. */
+.scallop-edge {
+  height: 10px;
+  background: radial-gradient(circle at 50% 0, var(--color-peach) 0 8.5px, transparent 9px) 0 0 / 20px 10px repeat-x;
+}
+/* Rows that scroll sideways on purpose (banners, tabs): no bar. */
+.no-bar {
+  scrollbar-width: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Room for the phone tab bar, including the iPhone home-bar area. */
+.pb-tabbar {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .pb-tabbar {
+    padding-bottom: 0;
+  }
 }
 
 @media print {

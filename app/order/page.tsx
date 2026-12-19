@@ -10,15 +10,13 @@ export const metadata: Metadata = {
 
 export default function OrderPage() {
   return (
-    <div className="bg-cream pb-24 pt-36">
+    <div className="bg-cream pb-16 pt-6 text-ink">
       <div className="mx-auto max-w-6xl px-4">
-        <h1 className="mt-3 text-5xl font-extrabold leading-[0.98] tracking-tight sm:text-7xl">
-          Your <span className="serif text-[1.1em] font-normal text-brand">basket.</span>
-        </h1>
-        <p className="prose-lines mt-4 text-lg text-muted">
+        <h1 className="text-3xl font-extrabold tracking-tight">Basket</h1>
+        <p className="prose-lines mt-1 text-muted">
           Two quick steps. We reply with availability and a priced invoice, and you get a receipt with a reference straight away.
         </p>
-        <div className="mt-10">
+        <div className="mt-6">
           <OrderClient />
         </div>
       </div>
