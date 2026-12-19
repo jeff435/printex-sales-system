@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, ImageOff, Loader2, Minus, Plus, Send, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ImageOff, Loader2, Minus, Plus, Send, Trash2 } from "lucide-react";
 import { MAX_QTY, useCart } from "@/lib/cart";
 import type { OrderReceiptData } from "@/lib/inventory";
 
@@ -16,18 +16,20 @@ interface Form {
   email: string;
   company: string;
   delivery: string;
+  delivery_method: "pickup" | "bike";
   notes: string;
   website: string; // hidden bot trap: people never see or fill this
 }
-type Errors = Partial<Record<"customer_name" | "phone" | "email", string>>;
+type Errors = Partial<Record<"customer_name" | "phone" | "email" | "delivery", string>>;
 
-const EMPTY: Form = { customer_name: "", phone: "", email: "", company: "", delivery: "", notes: "", website: "" };
+const EMPTY: Form = { customer_name: "", phone: "", email: "", company: "", delivery: "", delivery_method: "pickup", notes: "", website: "" };
 
 function check(f: Form): Errors {
   const e: Errors = {};
   if (f.customer_name.trim().length < 2) e.customer_name = "Enter your name so we know who to ask for.";
   if (!/^[0-9+\-()\s]{7,30}$/.test(f.phone.trim())) e.phone = "Enter a phone number we can call, for example 0712 345 678.";
   if (f.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim())) e.email = "That email does not look right. Check it, or leave it blank.";
+  if (f.delivery_method === "bike" && f.delivery.trim().length < 3) e.delivery = "Tell us where to bring it, for example your town and street.";
   return e;
 }
 
@@ -102,7 +104,7 @@ export default function OrderClient() {
 
   const set = (key: keyof Form) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
-    if (key === "customer_name" || key === "phone" || key === "email") {
+    if (key === "customer_name" || key === "phone" || key === "email" || key === "delivery") {
       setErrors((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -114,7 +116,7 @@ export default function OrderClient() {
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setFailure("");
-      document.getElementById(found.customer_name ? "f-name" : found.phone ? "f-phone" : "f-email")?.focus();
+      document.getElementById(found.customer_name ? "f-name" : found.phone ? "f-phone" : found.email ? "f-email" : "f-delivery")?.focus();
       return;
     }
     setSending(true);
@@ -261,8 +263,27 @@ export default function OrderClient() {
               <Field id="f-company" label="Company (optional)">
                 <input id="f-company" value={form.company} onChange={set("company")} autoComplete="organization" maxLength={160} className={`${inputClass} border-line`} />
               </Field>
-              <Field id="f-delivery" label="Delivery town or address (optional)">
-                <input id="f-delivery" value={form.delivery} onChange={set("delivery")} maxLength={300} className={`${inputClass} border-line`} />
+              <fieldset>
+                <legend className="mb-1.5 block text-sm font-bold">How will you get it?</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ["pickup", "I will collect", "Pick it up from us"],
+                    ["bike", "Send by bike", "Delivered to you"],
+                  ] as const).map(([value, title, sub]) => {
+                    const on = form.delivery_method === value;
+                    return (
+                      <label key={value} className={`relative cursor-pointer rounded-xl border-2 bg-white p-3 text-sm transition ${on ? "border-brand" : "border-line hover:border-ink/30"}`}>
+                        <input type="radio" name="delivery_method" value={value} checked={on} onChange={() => setForm((f) => ({ ...f, delivery_method: value }))} className="sr-only" />
+                        <span className="block font-bold">{title}</span>
+                        <span className="block text-muted">{sub}</span>
+                        {on && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white"><Check size={13} aria-hidden /></span>}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <Field id="f-delivery" label={form.delivery_method === "bike" ? "Delivery address *" : "Town or address (optional)"} error={errors.delivery}>
+                <input id="f-delivery" value={form.delivery} onChange={set("delivery")} maxLength={300} aria-describedby="f-delivery-msg" aria-invalid={Boolean(errors.delivery)} className={`${inputClass} ${errors.delivery ? "border-red-500" : "border-line"}`} />
               </Field>
               <Field id="f-notes" label="Anything else? (optional)" hint="Machine model, urgency, a part not listed…">
                 <textarea id="f-notes" value={form.notes} onChange={set("notes")} maxLength={1000} rows={3} className={`${inputClass} border-line`} />

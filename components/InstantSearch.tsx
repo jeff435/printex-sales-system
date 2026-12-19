@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ImageOff, Loader2, Search } from "lucide-react";
 import type { PublicPart } from "@/lib/inventory";
+import QrScanButton from "@/components/QrScanButton";
 
 // Search box that shows matching parts while you type. It is still an ordinary form: without
 // JavaScript (or if suggestions fail) pressing Search opens the full results page.
@@ -105,6 +106,7 @@ export default function InstantSearch({
           >
             <Search size={18} aria-hidden /> Search
           </button>
+          <QrScanButton tone={dark ? "dark" : "light"} />
         </div>
       </form>
 

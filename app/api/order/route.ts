@@ -40,6 +40,7 @@ export async function POST(request: NextRequest) {
     email: text(body.email, 200) || null,
     company: text(body.company, 160) || null,
     delivery: text(body.delivery, 300) || null,
+    delivery_method: body.delivery_method === "bike" ? "bike" : "pickup",
     notes: text(body.notes, 1000) || null,
     website: text(body.website, 200) || null, // the hidden bot trap
     items,

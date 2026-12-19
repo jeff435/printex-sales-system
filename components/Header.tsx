@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import CartButton from "@/components/CartButton";
 import MobileMenu from "@/components/MobileMenu";
+import { UserRound } from "lucide-react";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -9,6 +10,7 @@ const NAV = [
   { href: "/machines", label: "Machines" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/track", label: "Track order" },
 ];
 
 export default function Header() {
@@ -32,6 +34,9 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link href="/account" aria-label="My orders" className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20">
+            <UserRound size={18} aria-hidden />
+          </Link>
           <CartButton />
           <MobileMenu links={NAV} />
         </div>

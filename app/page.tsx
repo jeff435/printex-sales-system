@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, ClipboardList, PackageSearch } from "lucide-react";
-import { getCategories, getParts } from "@/lib/inventory";
+import { getCategories, getParts, getPromos } from "@/lib/inventory";
 import { SITE, SITE_URL } from "@/lib/site";
 import { MACHINES } from "@/lib/machines";
 import { jsonLd } from "@/lib/format";
@@ -35,9 +35,10 @@ const siteSchema = {
 const QUICK = ["gripper", "bearing", "gear", "roller", "spring", "valve"];
 
 export default async function HomePage() {
-  const [categories, latest] = await Promise.all([
+  const [categories, latest, promos] = await Promise.all([
     getCategories().catch(() => []),
     getParts({ limit: 12 }).catch(() => null),
+    getPromos(),
   ]);
   const parts = latest?.items ?? [];
 
@@ -99,6 +100,67 @@ export default async function HomePage() {
               ))}
             </ul>
           </nav>
+        )}
+
+        {/* ── On offer: promotions the team sets up in the inventory ──────────── */}
+        {promos.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 pt-14" aria-labelledby="offers-heading">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="offers-heading" className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                On <span className="serif ember-text text-[1.1em] font-normal">offer</span>
+              </h2>
+              <Link href="/parts" className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">
+                Browse everything <ArrowRight size={16} aria-hidden />
+              </Link>
+            </div>
+            <div className="mt-6 space-y-8">
+              {promos.map((promo) => (
+                <div key={promo.id} className="rounded-[2rem] bg-gradient-to-br from-brand/25 via-white/[0.06] to-white/[0.03] p-4 shadow-2xl shadow-black/30 sm:p-6">
+                  <div className="flex flex-wrap items-center gap-3 px-1 pb-4">
+                    {promo.badge && <span className="rounded-full bg-brand px-3.5 py-1.5 text-sm font-extrabold">{promo.badge}</span>}
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">{promo.title}</h3>
+                      {promo.blurb && <p className="text-white/65">{promo.blurb}</p>}
+                    </div>
+                    {promo.ends_at && (
+                      <p className="ml-auto text-sm font-semibold text-amber">
+                        Ends {new Date(promo.ends_at).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}
+                      </p>
+                    )}
+                  </div>
+                  <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                    {promo.parts.slice(0, 8).map((p, i) => (
+                      <PartCard key={p.slug} part={p} index={i} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ── Shop by category: tiles ─────────────────────────────────────────── */}
+        {categories.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 pt-14" aria-labelledby="cats-heading">
+            <h2 id="cats-heading" className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Shop by <span className="serif text-[1.1em] font-normal text-amber">category</span>
+            </h2>
+            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {categories.slice(0, 8).map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/categories/${c.slug}`}
+                    className="group flex h-full min-h-28 flex-col justify-between rounded-3xl bg-white/[0.06] p-4 transition duration-300 hover:-translate-y-1 hover:bg-white/10 hover:shadow-2xl hover:shadow-brand/20 sm:p-5"
+                  >
+                    <span className="break-words text-base font-bold leading-snug sm:text-lg">{c.name}</span>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                      Shop <ArrowRight size={15} className="transition group-hover:translate-x-1" aria-hidden />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {/* ── Parts first ───────────────────────────────────────────────────── */}

@@ -162,7 +162,11 @@ export async function postOrder(payload: unknown): Promise<{ status: number; dat
 /** Where an order is, from the reference and the phone number it was placed with. */
 export interface OrderTrack {
   reference: string;
-  status: "new" | "contacted" | "quoted" | "closed" | "cancelled";
+  status: "new" | "created" | "packaging" | "dispatched" | "delivered" | "cancelled" | "contacted" | "quoted" | "closed";
+  delivery_method: "pickup" | "bike";
+  claimed_by: string | null;
+  rider_name: string | null;
+  rider_phone: string | null;
   created_at: string;
   updated_at: string;
   items: { name: string; part_number: string | null; quantity: number }[];
@@ -187,6 +191,25 @@ export async function trackOrder(reference: string, phone: string): Promise<Orde
     if (attempt === 0) await sleep(3000);
   }
   throw new Error("The order service could not be reached");
+}
+
+/** An offer shown on the home page: a few parts, a headline and an optional badge such as "20% off". */
+export interface PublicPromo {
+  id: string;
+  title: string;
+  blurb: string | null;
+  badge: string | null;
+  ends_at: string | null;
+  parts: PublicPart[];
+}
+
+/** Active offers. Never throws: the home page simply shows no offers if the inventory is asleep. */
+export async function getPromos(): Promise<PublicPromo[]> {
+  try {
+    return (await get<PublicPromo[]>("/public/promos", 60, { tries: 2, timeoutMs: 15000 })) ?? [];
+  } catch {
+    return [];
+  }
 }
 
 export const getParts = (

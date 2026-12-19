@@ -69,9 +69,12 @@ export default function ReceiptClient() {
           <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-3 font-bold text-white transition hover:bg-brand">
             <Printer size={18} aria-hidden /> Print or save as PDF
           </button>
+          <Link href={`/track?ref=${encodeURIComponent(receipt.reference)}`} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-bold text-white transition hover:bg-brand-dark">
+            Track this order
+          </Link>
           {SITE.whatsapp && (
             <a href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-bold text-white transition hover:bg-brand-dark">
-              <MessageCircle size={18} aria-hidden /> Send it on WhatsApp too
+              <MessageCircle size={18} aria-hidden /> Also send on WhatsApp (optional)
             </a>
           )}
           {SITE.email && (

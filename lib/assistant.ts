@@ -50,9 +50,13 @@ export function stockText(a: Availability): string {
 }
 
 const STATUS_TEXT: Record<string, string> = {
-  new: "We have received it, and our team will call you shortly to confirm availability.",
-  contacted: "Our team has been in touch to confirm your parts.",
-  quoted: "Your priced proforma invoice has been prepared. Check your phone or email, or ask us to resend it.",
+  new: "We have received it, and someone on our team will create the order shortly.",
+  created: "Your order has been created and we are confirming the parts.",
+  contacted: "Your order has been created and we are confirming the parts.",
+  quoted: "Your order has been created and your priced invoice is being prepared.",
+  packaging: "We are packing your parts.",
+  dispatched: "Your parts are on their way.",
+  delivered: "Your order has been received. Thank you!",
   closed: "This order is complete.",
   cancelled: "This order was cancelled. If that is a surprise, please contact us.",
 };
@@ -113,8 +117,12 @@ export async function answer(message: string, last: LastOrder | null): Promise<A
       const lines = order.items.slice(0, 6).map((i) => `${i.quantity} × ${i.name}`).join(", ");
       const when = new Date(order.created_at).toLocaleDateString("en-KE", { dateStyle: "medium" });
       return {
-        reply: `Order ${order.reference}, placed ${when}: ${STATUS_TEXT[order.status] ?? "We are working on it."}${lines ? ` You ordered ${lines}.` : ""}`,
-        contact: order.status !== "closed",
+        reply: `Order ${order.reference}, placed ${when}: ${STATUS_TEXT[order.status] ?? "We are working on it."}${
+          order.status === "dispatched" && order.delivery_method === "bike" && order.rider_name
+            ? ` Your rider is ${order.rider_name}${order.rider_phone ? `, ${order.rider_phone}` : ""}.`
+            : ""
+        }${lines ? ` You ordered ${lines}.` : ""} See every step on the Track page.`,
+        contact: order.status !== "closed" && order.status !== "delivered",
       };
     } catch {
       return { reply: "Our order system is waking up. Please ask me again in a few seconds." };
