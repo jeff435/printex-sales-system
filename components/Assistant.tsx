@@ -132,7 +132,7 @@ export default function Assistant() {
       {open && (
         <section
           aria-label="Printex parts assistant"
-          className="fixed inset-x-3 bottom-[9.5rem] md:bottom-[5.5rem] z-50 flex max-h-[min(34rem,calc(100svh-11.5rem))] md:max-h-[min(34rem,calc(100svh-7.5rem))] flex-col overflow-hidden rounded-3xl bg-night/95 text-white shadow-2xl shadow-black/50 backdrop-blur-2xl sm:inset-x-auto sm:right-4 sm:w-[24rem]"
+          className="fixed inset-x-3 bottom-[10.5rem] z-50 flex max-h-[min(34rem,calc(100svh-12.5rem))] flex-col overflow-hidden rounded-3xl bg-night/95 text-white shadow-2xl shadow-black/50 backdrop-blur-2xl sm:inset-x-auto sm:right-4 sm:w-[24rem]"
         >
           <header className="flex items-center justify-between gap-3 px-5 py-4">
             <span className="flex items-center gap-3">
@@ -234,7 +234,7 @@ export default function Assistant() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Close the parts assistant" : "Open the parts assistant"}
-        className="fixed bottom-24 right-4 z-50 md:bottom-4 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-3.5 text-base font-bold text-white shadow-xl shadow-brand/40 transition hover:bg-brand-dark"
+        className="fixed bottom-[6.5rem] right-4 z-50 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-3.5 text-base font-bold text-white shadow-xl shadow-brand/40 transition hover:bg-brand-dark"
       >
         {open ? <X size={20} aria-hidden /> : <Sparkles size={20} aria-hidden />}
         <span className="hidden sm:inline">{open ? "Close" : "Ask us"}</span>

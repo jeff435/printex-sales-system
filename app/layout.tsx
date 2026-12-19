@@ -27,7 +27,7 @@ export const maxDuration = 60;
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ff3d00",
+  themeColor: "#f58220",
 };
 
 export const metadata: Metadata = {

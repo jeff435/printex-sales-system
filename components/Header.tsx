@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import CartButton from "@/components/CartButton";
 import MobileMenu from "@/components/MobileMenu";
-import { UserRound } from "lucide-react";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -26,23 +24,7 @@ export default function Header() {
           <span className="text-lg font-bold tracking-tight">{SITE.name}</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 text-sm font-semibold md:flex">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-lg px-3.5 py-2 text-ink/75 transition hover:bg-soft hover:text-brand">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Link href="/account" aria-label="My orders" className="hidden h-10 w-10 items-center justify-center rounded-xl bg-soft text-ink transition hover:bg-line md:inline-flex">
-            <UserRound size={18} aria-hidden />
-          </Link>
-          <span className="hidden md:inline-flex">
-            <CartButton />
-          </span>
-          <MobileMenu links={NAV} />
-        </div>
+        <MobileMenu links={NAV} />
       </div>
     </header>
   );

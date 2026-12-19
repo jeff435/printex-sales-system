@@ -13,7 +13,7 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="relative md:hidden">
+    <div className="relative">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -28,7 +28,7 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
         <nav
           id="mobile-nav"
           aria-label="Main"
-          className="absolute right-0 top-full z-50 mt-3 w-60 overflow-hidden rounded-2xl bg-white p-2 text-ink shadow-2xl shadow-black/20"
+          className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl bg-white p-2 text-ink shadow-2xl shadow-black/20"
         >
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="block rounded-xl px-4 py-3 font-semibold transition hover:bg-soft hover:text-brand">

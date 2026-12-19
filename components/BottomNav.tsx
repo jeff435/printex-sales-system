@@ -22,31 +22,33 @@ export default function BottomNav() {
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
 
   return (
-    <nav
-      aria-label="Shop"
-      className="fixed inset-x-0 bottom-0 z-40 bg-white text-ink shadow-[0_-8px_28px_-12px_rgba(60,35,5,0.28)] print:hidden md:hidden"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-    >
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {TABS.map(({ href, label, icon: Icon }) => {
-          const on = active(href);
-          return (
-            <li key={href}>
-              <Link href={href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-semibold transition ${on ? "text-brand" : "text-ink/55"}`}>
-                <span className={`relative flex h-8 w-12 items-center justify-center rounded-full transition ${on ? "bg-brand/15" : ""}`}>
-                  <Icon size={21} aria-hidden />
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 print:hidden" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+      <nav aria-label="Shop" className="pointer-events-auto w-full max-w-md rounded-full bg-[#14171d]/95 p-2 text-white shadow-[0_12px_40px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/10 backdrop-blur-xl">
+        <ul className="grid grid-cols-5 gap-1">
+          {TABS.map(({ href, label, icon: Icon }) => {
+            const on = active(href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={on ? "page" : undefined}
+                  aria-label={label}
+                  title={label}
+                  className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full transition ${on ? "bg-white/15 text-white" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
+                >
+                  <Icon size={22} aria-hidden className={on ? "text-brand" : ""} />
+                  <span className={`text-[10px] font-semibold leading-none ${on ? "" : "hidden min-[380px]:block"}`}>{label}</span>
                   {href === "/order" && shown > 0 && (
-                    <span className="absolute -right-0.5 -top-1 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-extrabold leading-4 text-white">
+                    <span className="absolute right-2 top-1 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-extrabold leading-4 text-white">
                       {shown > 99 ? "99+" : shown}
                     </span>
                   )}
-                </span>
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
   );
 }

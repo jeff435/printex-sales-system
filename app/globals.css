@@ -254,12 +254,7 @@ a[class*="rounded-full"] {
 
 /* Room for the phone tab bar, including the iPhone home-bar area. */
 .pb-tabbar {
-  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
-}
-@media (min-width: 768px) {
-  .pb-tabbar {
-    padding-bottom: 0;
-  }
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
 @media print {
