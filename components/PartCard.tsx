@@ -29,7 +29,7 @@ export default function PartCard({
       }`}
       style={{ animationDelay: `${Math.min(index, 14) * 45}ms` }}
     >
-      <div className={`zoom-img relative m-2 flex aspect-square items-center justify-center overflow-hidden rounded-2xl p-3 ${glass ? "bg-white" : "bg-soft"}`}>
+      <div className={`zoom-img relative m-2 flex aspect-square items-center justify-center overflow-hidden rounded-2xl p-2 sm:p-3 ${glass ? "bg-white" : "bg-soft"}`}>
         {image ? (
           // Plain <img>: the photos live on the inventory's host, and this keeps the site free of
           // image-optimisation quotas.
@@ -45,16 +45,16 @@ export default function PartCard({
           <ImageOff className="text-muted/50" size={36} aria-label="No photo yet" />
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4 pt-2">
-        {part.category_name && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{part.category_name}</p>}
-        <h3 className="text-base font-bold leading-snug">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 pb-3 pt-2 sm:px-4 sm:pb-4">
+        {part.category_name && <p className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{part.category_name}</p>}
+        <h3 className="break-words text-sm font-bold leading-snug sm:text-base">
           {/* The whole card is the link: this stretches over it. The Add button sits above it. */}
           <Link href={`/parts/${part.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {part.name}
           </Link>
         </h3>
         {part.part_number && <p className={`text-sm font-medium ${glass ? "text-white/60" : "text-muted"}`}>Part no. {part.part_number}</p>}
-        {blurb && <p className={`text-sm leading-snug ${glass ? "text-white/60" : "text-muted"}`}>{blurb}</p>}
+        {blurb && <p className={`hidden text-sm leading-snug sm:block ${glass ? "text-white/60" : "text-muted"}`}>{blurb}</p>}
         <div className="mt-auto pt-3">
           <AddToOrder
             tone={tone}

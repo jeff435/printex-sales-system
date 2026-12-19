@@ -8,8 +8,6 @@ import { jsonLd } from "@/lib/format";
 import InstantSearch from "@/components/InstantSearch";
 import Reveal from "@/components/Reveal";
 import PartCard from "@/components/PartCard";
-import PressCanvas from "@/components/three/PressCanvas";
-import ParallaxStage from "@/components/ParallaxStage";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} — Printing Press Spare Parts in Nairobi, Kenya` },
@@ -63,17 +61,17 @@ export default async function HomePage() {
           <div className="blueprint pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_50%_0%,#000_10%,transparent_70%)]" />
           <div className="aurora pointer-events-none absolute inset-0" />
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 lg:grid-cols-[1.1fr_1fr]">
+          <div className="relative mx-auto max-w-3xl px-4 text-center">
             <div>
-              <h1 className="rise text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
+              <h1 className="rise text-[2rem] font-extrabold leading-[1.12] tracking-tight min-[400px]:text-4xl sm:text-6xl">
                 Printing press parts, <span className="serif ember-text text-[1.1em] font-normal">ready to order.</span>
               </h1>
-              <p className="rise prose-lines mt-5 text-lg text-white/70" style={{ animationDelay: "120ms" }}>
+              <p className="rise prose-lines mx-auto mt-4 text-base text-white/70 sm:text-lg" style={{ animationDelay: "120ms" }}>
                 Search by name or part number, add what you need to your basket, and send it. We confirm availability and send a priced invoice.
               </p>
-              <div className="rise mt-8 max-w-xl rounded-3xl bg-white/[0.07] p-5 shadow-2xl shadow-black/30 backdrop-blur-xl" style={{ animationDelay: "240ms" }}>
+              <div className="rise mx-auto mt-7 max-w-xl rounded-3xl bg-white/[0.07] p-4 text-left shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-5" style={{ animationDelay: "240ms" }}>
                 <InstantSearch tone="dark" />
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
                   {QUICK.map((q) => (
                     <Link key={q} href={`/parts?q=${q}`} className="rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-semibold capitalize text-white/80 transition hover:bg-brand hover:text-white">
                       {q}
@@ -82,13 +80,6 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-
-            {/* The 3D press floats in a frosted glass card; the stage tilts and its layers drift for depth. */}
-            <ParallaxStage className="rise" >
-              <div className="relative overflow-hidden rounded-[2rem] bg-white/[0.05] shadow-2xl shadow-brand/20 backdrop-blur-md">
-                <PressCanvas mode="hero" className="relative h-[320px] sm:h-[420px]" label="A 3D model of a printing press unit, slowly turning" />
-              </div>
-            </ParallaxStage>
           </div>
         </section>
 
@@ -154,32 +145,7 @@ export default async function HomePage() {
             </section>
           ))}
 
-        {/* ── Parts up close: a second 3D scene ──────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-4 pt-16" aria-labelledby="closeup-heading">
-          <div className="relative overflow-hidden rounded-[2rem] bg-white/[0.04] backdrop-blur-md">
-            <div className="blueprint pointer-events-none absolute inset-0 opacity-30" />
-            <div className="relative px-6 pt-8 text-center sm:px-10">
-              <h2 id="closeup-heading" className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                The small parts that <span className="serif text-[1.1em] font-normal text-amber">stop a press.</span>
-              </h2>
-            </div>
-            <PressCanvas mode="parts" className="relative h-[240px] sm:h-[300px]" label="A bearing, a spring, a gear and a bolt turning in 3D" />
-            <ul className="relative grid grid-cols-2 gap-2 px-4 pb-6 sm:grid-cols-4 sm:px-8">
-              {[
-                ["Bearings", "bearing"],
-                ["Springs", "spring"],
-                ["Gears", "gear"],
-                ["Bolts & screws", "screw"],
-              ].map(([label, q]) => (
-                <li key={q}>
-                  <Link href={`/parts?q=${q}`} className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 text-sm font-bold transition hover:border-brand hover:bg-brand/20">
-                    {label} <ArrowRight size={15} aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+
 
         {/* ── Machines ───────────────────────────────────────────────────────── */}
         <section className="pt-14" aria-labelledby="machines-heading">
@@ -255,7 +221,6 @@ export default async function HomePage() {
 
         {/* ── Closing ────────────────────────────────────────────────────────── */}
         <section className="relative mt-16 overflow-hidden px-4 pt-6">
-          <PressCanvas mode="gears" className="pointer-events-none absolute -right-10 top-0 hidden h-[420px] w-[420px] opacity-70 lg:block" label="Turning 3D gears" />
           <div className="relative z-10 mx-auto max-w-3xl pb-40 text-center">
             <h2 className="text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
               Cannot find <span className="serif ember-text text-[1.12em] font-normal">the part?</span>

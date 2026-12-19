@@ -35,14 +35,14 @@ export default function AddToOrder({
   };
 
   const label =
-    flash === "added" ? "Added to your basket" : flash === "full" ? "Basket is full (40 parts)" : inList ? "Add another" : "Add to basket";
+    flash === "added" ? "Added" : flash === "full" ? "Basket full" : inList ? "Add another" : "Add to basket";
 
   if (variant === "card") {
     return (
       <button
         type="button"
         onClick={press}
-        className={`relative z-10 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold transition ${
+        className={`relative z-10 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-sm font-bold transition ${
           flash === "added" || inList
             ? tone === "glass"
               ? "border border-brand bg-brand/25 text-white"
