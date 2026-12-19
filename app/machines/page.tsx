@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { BRANDS, FORMAT_LANES, MACHINES } from "@/lib/machines";
+import { FORMAT_LANES, MACHINES } from "@/lib/machines";
 import { SITE } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import EnquiryButtons from "@/components/EnquiryButtons";
 
 export const metadata: Metadata = {
-  title: "Machines we supply parts for — Heidelberg, Polar, Komori and more",
-  description: `Spare parts for Heidelberg Speedmaster SM 52, SM 74, CD 74, XL 75, SM 102, GTO and Printmaster presses, Polar cutters, Stahlfolder folders and other makers, from ${SITE.name} in Nairobi.`,
+  title: "Machines we supply parts for",
+  description: `Spare parts for Heidelberg Speedmaster SM 52, SM 74, CD 74, XL 75, SM 102, GTO and Printmaster presses, from ${SITE.name} in Nairobi.`,
   alternates: { canonical: "/machines" },
 };
+
+// The "Finishing & other makers" group is not shown on this page.
+const LANES = FORMAT_LANES.filter((lane) => lane.id !== "other");
+const SHOWN = MACHINES.filter((m) => m.formatClass !== "other");
 
 export default function MachinesPage() {
   return (
@@ -23,11 +27,11 @@ export default function MachinesPage() {
             Every press we <span className="serif ember-text text-[1.1em] font-normal">keep running.</span>
           </h1>
           <p className="prose-lines mt-6 text-lg text-white/70">
-            {MACHINES.length} machines and counting, from compact GTOs to full-size 102 Speedmasters, plus cutters and folders.
+            {SHOWN.length} machines, from compact GTOs to full-size 102 Speedmasters.
             Pick yours to see the parts that wear on it.
           </p>
           <ul className="mt-8 flex flex-wrap gap-2" aria-label="Jump to a format">
-            {FORMAT_LANES.map((lane) => (
+            {LANES.map((lane) => (
               <li key={lane.id}>
                 <a href={`#lane-${lane.id}`} className="inline-block rounded-full px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand">
                   {lane.label.split(" · ")[0]}
@@ -40,7 +44,7 @@ export default function MachinesPage() {
       </section>
 
       <div className="bg-night pb-24 text-white">
-        {FORMAT_LANES.map((lane) => {
+        {LANES.map((lane) => {
           const machines = MACHINES.filter((m) => m.formatClass === lane.id);
           if (machines.length === 0) return null;
           return (
@@ -89,7 +93,7 @@ export default function MachinesPage() {
                 Your machine is not <span className="serif text-[1.1em] font-normal text-amber">listed?</span>
               </h2>
               <p className="prose-lines relative mt-3 text-white/70">
-                The list covers {BRANDS.length} makers and grows as we supply more. Tell us the make, model and part number and we
+                The list grows as we supply more. Tell us the make, model and part number and we
                 will check whether we can source it.
               </p>
               <div className="relative mt-6"><EnquiryButtons /></div>
